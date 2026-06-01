@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raw Data Library | 投資簡報資料館</title>
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --ink: #202020;
+      --muted: #67615a;
+      --rule: #d8cfc0;
+      --panel: #fffaf1;
+      --panel-strong: #efe2cf;
+      --accent: #1f5f5b;
+      --accent-2: #9b4f2f;
+      --accent-3: #2f4a70;
+      --shadow: 0 14px 34px rgba(51, 38, 22, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(31, 95, 91, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(31, 95, 91, 0.04) 1px, transparent 1px),
+        var(--paper);
+      background-size: 34px 34px;
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Songti TC", "Noto Serif TC", Georgia, serif;
+      line-height: 1.72;
+    }
+
+    header {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(255, 250, 241, 0.92);
+    }
+
+    .masthead {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 28px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--accent);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 5vw, 4.6rem);
+      max-width: 900px;
+    }
+
+    .lead {
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 18px 0 0;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    section {
+      margin-top: 34px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-size: 0.92rem;
+      text-align: right;
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-height: 132px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-size: 0.95rem;
+    }
+
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .paper-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .paper-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: linear-gradient(180deg, #2b2b2b, #766b5c);
+    }
+
+    .doc-icon {
+      width: 76px;
+      height: 104px;
+      margin: 0 auto 16px;
+      background:
+        linear-gradient(135deg, transparent 0 18px, rgba(0,0,0,0.08) 19px 26px, transparent 27px),
+        linear-gradient(#fff, #f3efe8);
+      border: 1px solid #d3cabc;
+      box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+
+    .doc-icon::before {
+      content: "";
+      position: absolute;
+      inset: 18px 12px auto;
+      height: 2px;
+      background: #c9bbaa;
+      box-shadow: 0 12px 0 #c9bbaa, 0 24px 0 #c9bbaa, 0 36px 0 #c9bbaa;
+    }
+
+    .doc-icon.red {
+      background:
+        linear-gradient(135deg, transparent 0 18px, rgba(0,0,0,0.08) 19px 26px, transparent 27px),
+        linear-gradient(145deg, #b90f2c 0 44%, #d95c25 44% 68%, #f5efe4 68%);
+    }
+
+    .doc-icon.blue {
+      background:
+        linear-gradient(135deg, transparent 0 18px, rgba(0,0,0,0.08) 19px 26px, transparent 27px),
+        linear-gradient(145deg, #2f4a70 0 50%, #6f83a6 50% 68%, #f5efe4 68%);
+    }
+
+    .paper-card h3 {
+      font-size: 1.04rem;
+      min-height: 72px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-size: 0.88rem;
+      margin: 8px 0;
+    }
+
+    .paper-card p {
+      color: #3d3832;
+      font-size: 0.95rem;
+      margin: 8px 0 14px;
+    }
+
+    .open-link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      background: #fff7e8;
+      text-decoration: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-weight: 700;
+    }
+
+    .open-link:hover {
+      background: var(--ink);
+      color: #fffaf1;
+    }
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .catalog-card {
+      background: rgba(255, 250, 241, 0.88);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .catalog-card h3 {
+      color: var(--accent-3);
+      font-size: 1.18rem;
+      margin-bottom: 8px;
+    }
+
+    .catalog-card ul {
+      margin: 10px 0 0;
+      padding-left: 1.15rem;
+    }
+
+    .catalog-card li {
+      margin: 6px 0;
+    }
+
+    a {
+      color: var(--accent-3);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+    }
+
+    th, td {
+      border: 1px solid var(--rule);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-strong);
+      color: var(--ink);
+    }
+
+    .note {
+      border-left: 5px solid var(--accent-2);
+      background: rgba(255, 250, 241, 0.88);
+      padding: 14px 18px;
+      color: #4d3b2f;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 1000px) {
+      .shelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .overview,
+      .catalog {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shelf,
+      .overview,
+      .catalog {
+        grid-template-columns: 1fr;
+      }
+
+      .section-title {
+        display: block;
+      }
+
+      .section-note {
+        text-align: left;
+        margin-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <span class="eyebrow">Raw Data Library</span>
+      <h1>投資簡報資料館</h1>
+      <p class="lead">這一頁是 raw_data 的視覺導覽。它不是主簡報，也不負責播放投影片；它的任務是讓研究文獻、模型工作簿、截圖與法規筆記變得容易找到、容易回頭查。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="overview">
+        <div class="metric">
+          <strong>5</strong>
+          <span>PDF 文獻與研究報告</span>
+        </div>
+        <div class="metric">
+          <strong>83</strong>
+          <span>QQQ/QLD/BOXX 模型工作簿與文件</span>
+        </div>
+        <div class="metric">
+          <strong>21</strong>
+          <span>對應主簡報 S01-S21 的證據索引</span>
+        </div>
+        <div class="metric">
+          <strong>1</strong>
+          <span>正式 raw data 索引檔：README.md</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>PDF 書架</h2>
+        <p class="section-note">點擊即可開啟原始 PDF</p>
+      </div>
+
+      <div class="shelf">
+        <article class="paper-card">
+          <div class="doc-icon"></div>
+          <h3>The Dividend Month Premium</h3>
+          <p class="meta">55 pages / 712 KB</p>
+          <p>股利月份與市場行為相關的研究素材，可作為現金流、配息月份與市場異象的延伸參考。</p>
+          <a class="open-link" href="01_文獻與法規/PDF文獻/DMPThe%20Dividend%20Month%20Premium.pdf">Open PDF</a>
+        </article>
+
+        <article class="paper-card">
+          <div class="doc-icon"></div>
+          <h3>The Rate of Return on Everything, 1870-2015</h3>
+          <p class="meta">74 pages / 1.2 MB / 01_文獻與法規/PDF文獻/qjz012.pdf</p>
+          <p>長期資產報酬率資料，適合支撐股票、債券、房地產與長期資本報酬的背景討論。</p>
+          <a class="open-link" href="01_文獻與法規/PDF文獻/qjz012.pdf">Open PDF</a>
+        </article>
+
+        <article class="paper-card">
+          <div class="doc-icon red"></div>
+          <h3>Vanguard's Principles for Investing Success</h3>
+          <p class="meta">40 pages / 673 KB</p>
+          <p>Vanguard 的投資原則報告，可作為長期投資、分散、成本與紀律的基礎參考。</p>
+          <a class="open-link" href="01_文獻與法規/PDF文獻/Vanguards-Principles-for-Investing-Success-US-ISGPRINC.pdf">Open PDF</a>
+        </article>
+
+        <article class="paper-card">
+          <div class="doc-icon blue"></div>
+          <h3>Leverage for the Long Run</h3>
+          <p class="meta">24 pages / 1.9 MB</p>
+          <p>槓桿長期投資研究素材，與本專案的質押借貸、維持率與風險邊界討論高度相關。</p>
+          <a class="open-link" href="01_文獻與法規/PDF文獻/LLRLeverage%20for%20the%20Long%20Run.pdf">Open PDF</a>
+        </article>
+
+        <article class="paper-card">
+          <div class="doc-icon"></div>
+          <h3>Confirmation Bias</h3>
+          <p class="meta">46 pages / 4.1 MB</p>
+          <p>確認偏誤相關文獻，可支撐投資決策、研究工具、主動回想與避免只找同溫層證據的教學段落。</p>
+          <a class="open-link" href="01_文獻與法規/PDF文獻/nickersonConfirmationBias.pdf">Open PDF</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>資料群導覽</h2>
+        <p class="section-note">從主題找資料，而不是從檔名猜用途</p>
+      </div>
+
+      <div class="catalog">
+        <article class="catalog-card">
+          <h3>模型工作簿</h3>
+          <p>核心資料位於 <a href="02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/">02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/</a>，包含 Full、Partial、Event-driven 三類再平衡策略，以及 post-2000 與 since inception 兩種壓力測試期間。</p>
+          <ul>
+            <li><a href="02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/ALLSummary.xlsx">ALLSummary.xlsx</a></li>
+            <li><a href="02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/NDXQQQ_data_v4.xlsx">NDXQQQ_data_v4.xlsx</a></li>
+            <li><a href="02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo.csv">02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo.csv</a></li>
+            <li><a href="02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo_adj_close.csv">02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo_adj_close.csv</a></li>
+            <li><a href="02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo.csv">02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo.csv</a></li>
+            <li><a href="02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo_adj_close.csv">02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo_adj_close.csv</a></li>
+            <li><a href="02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo.csv">02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo.csv</a></li>
+            <li><a href="02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo_adj_close.csv">02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo_adj_close.csv</a></li>
+            <li><a href="02_模型與數據/三大指數整合分析/portfolio_backtest_data_since_1985.csv">真實美債與三指數整合週資料 (1985年起)</a></li>
+            <li><a href="02_模型與數據/三大指數整合分析/backtest_lab.html" style="font-weight: bold; color: var(--accent-2);">互動式資產配置回測實驗室 (HTML Dashboard)</a></li>
+            <li><a href="02_模型與數據/三大指數整合分析/backend/calculation_guide.html">三大指數回測後台運算說明</a></li>
+            <li><a href="02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/README_v3_2026.docx">README_v3_2026.docx</a></li>
+          </ul>
+        </article>
+
+        <article class="catalog-card">
+          <h3>圖像與截圖</h3>
+          <p>用於補強投影片中的視覺證據，包含 dot-com bubble、績效摘要與長期市場背景圖。</p>
+          <ul>
+            <li><a href="03_展示用模型與素材/投影片圖表/dotComBubble_NDX.png">03_展示用模型與素材/投影片圖表/dotComBubble_NDX.png</a></li>
+            <li><a href="03_展示用模型與素材/投影片圖表/Performance%20Summary%20-%20Sample%20Portfolio%20vs%20SPY.png">03_展示用模型與素材/投影片圖表/Performance Summary - Sample Portfolio vs SPY.png</a></li>
+            <li><a href="01_文獻與法規/市場歷史/Jeremy%20Siegel%202022.png">01_文獻與法規/市場歷史/Jeremy Siegel 2022.png</a></li>
+          </ul>
+        </article>
+
+        <article class="catalog-card">
+          <h3>法規與投影片筆記</h3>
+          <p>這些 Markdown 檔記錄投影片直接使用的來源、講法與資料口徑。</p>
+          <ul>
+            <li><a href="01_文獻與法規/法規與案例/Slide01_法規來源.md">01_文獻與法規/法規與案例/Slide01_法規來源.md</a></li>
+            <li><a href="01_文獻與法規/法規與案例/Slide02_投顧案例_釋字634.md">01_文獻與法規/法規與案例/Slide02_投顧案例_釋字634.md</a></li>
+            <li><a href="03_展示用模型與素材/投影片圖表/Slide05_投資不足分岔圖.md">03_展示用模型與素材/投影片圖表/Slide05_投資不足分岔圖.md</a></li>
+          </ul>
+        </article>
+
+        <article class="catalog-card">
+          <h3>退休金與 Monte Carlo</h3>
+          <p>用於說明抽樣模型、退休金路徑與模型相容性問題。正式展示建議以 no_name_fix 版本為主。</p>
+          <ul>
+            <li><a href="02_模型與數據/退休金蒙特卡洛/老王退休金蒙特卡洛模擬_修正版_no_name_fix.xlsx">02_模型與數據/退休金蒙特卡洛/老王退休金蒙特卡洛模擬_修正版_no_name_fix.xlsx</a></li>
+            <li><a href="02_模型與數據/退休金蒙特卡洛/金融建模32%20蒙特卡洛模擬與退休金投資分析.md">02_模型與數據/退休金蒙特卡洛/金融建模32 蒙特卡洛模擬與退休金投資分析.md</a></li>
+          </ul>
+        </article>
+
+        <article class="catalog-card">
+          <h3>長期投資背景</h3>
+          <p>這些素材支撐長期市場報酬、資本形成、投資不足風險與人類長期成長敘事。</p>
+          <ul>
+            <li><a href="01_文獻與法規/市場歷史/Jeremy%20Siegel%202022.md">01_文獻與法規/市場歷史/Jeremy Siegel 2022.md</a></li>
+            <li><a href="01_文獻與法規/市場歷史/nasdaq-compositie-index-chart-800x480-1.jpg">01_文獻與法規/市場歷史/nasdaq-compositie-index-chart-800x480-1.jpg</a></li>
+            <li><a href="02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo_source.md">SPX weekly data source note</a></li>
+            <li><a href="02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo_source.md">NDX weekly data source note</a></li>
+            <li><a href="02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo_source.md">SOX weekly data source note</a></li>
+            <li><a href="02_模型與數據/三大指數整合分析/backend/market_indices_combined_source.md">SPX / NDX / SOX combined source note</a></li>
+          </ul>
+        </article>
+
+        <article class="catalog-card">
+          <h3>正式索引</h3>
+          <p>若要知道某個 raw data 支撐主簡報哪一頁，請以 README 為準。這個 HTML 是視覺導覽；README 是正式證據索引。</p>
+          <ul>
+            <li><a href="README.md">README.md</a></li>
+            <li><a href="../admin/GitHub_Backup_Guide.html">GitHub Backup Guide</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>快速對照表</h2>
+        <p class="section-note">用於接手整理時快速定位</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>資料類型</th>
+            <th>主要位置</th>
+            <th>使用時機</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PDF 文獻</td>
+            <td><a href="01_文獻與法規/PDF文獻/">01_文獻與法規/PDF文獻/</a></td>
+            <td>補充投資原則、長期報酬、槓桿與認知偏誤等背景論證。</td>
+          </tr>
+          <tr>
+            <td>Excel 工作簿</td>
+            <td><a href="02_模型與數據/">02_模型與數據/</a></td>
+            <td>支撐質押借貸、再平衡策略、Monte Carlo 與壓力測試。</td>
+          </tr>
+          <tr>
+            <td>CSV 指數資料</td>
+            <td><a href="02_模型與數據/三大指數整合分析/portfolio_backtest_data_since_1985.csv">02_模型與數據/三大指數整合分析/portfolio_backtest_data_since_1985.csv</a>、<a href="02_模型與數據/SPX_標普500指數/SPX_history_1wk_yahoo.csv">SPX</a>、<a href="02_模型與數據/NDX_那斯達克100指數/NDX_history_1wk_yahoo.csv">NDX</a>、<a href="02_模型與數據/SOX_半導體指數/SOX_history_1wk_yahoo.csv">SOX</a></td>
+            <td>Yahoo Finance `^SPX`、`^NDX` 與 `^SOX` 週資料；三大指數整合分析前台核心 CSV 另含 BOXX proxy 與扣除成本後的 QLD proxy。</td>
+          </tr>
+          <tr>
+            <td>Markdown 筆記</td>
+            <td><a href="01_文獻與法規/">01_文獻與法規/</a>、<a href="03_展示用模型與素材/投影片圖表/">03_展示用模型與素材/投影片圖表/</a></td>
+            <td>記錄來源、法規連結、資料口徑、投影片使用方式。</td>
+          </tr>
+          <tr>
+            <td>圖片</td>
+            <td><a href="03_展示用模型與素材/投影片圖表/">03_展示用模型與素材/投影片圖表/</a>、<a href="01_文獻與法規/市場歷史/">01_文獻與法規/市場歷史/</a></td>
+            <td>作為投影片或教學說明中的視覺證據。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <p class="note">維護原則：新增 raw data 後，先更新 <a href="README.md">README.md</a> 的證據索引；若新增的是一類重要資料，再回到本頁補一張卡片或一列說明。這樣資料夾可以保持乾淨，但不會失去脈絡。</p>
+    </section>
+  </main>
+</body>
+</html>

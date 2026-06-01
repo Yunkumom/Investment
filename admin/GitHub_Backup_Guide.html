@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Backup Guide | HKM 教學檔</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-2: #182238;
+      --line: #2a3857;
+      --text: #edf2ff;
+      --muted: #aab7d4;
+      --soft: #dbe6ff;
+      --green: #7ee787;
+      --blue: #79c0ff;
+      --amber: #f2cc60;
+      --red: #ff9b9b;
+      --code: #0f1729;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", sans-serif;
+      line-height: 1.72;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #0d1427;
+      padding: 42px 24px 28px;
+    }
+
+    main {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    h1 {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      width: min(1080px, calc(100% - 40px));
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+      color: var(--soft);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      color: var(--blue);
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    ul, ol {
+      margin: 10px 0 0;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin: 7px 0;
+    }
+
+    code {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--green);
+      padding: 0.12rem 0.34rem;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: var(--green);
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--soft);
+      white-space: nowrap;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-right: 6px;
+      color: var(--soft);
+      background: #0f1729;
+      font-size: 0.88rem;
+    }
+
+    .warn {
+      border-left: 4px solid var(--amber);
+      padding-left: 14px;
+      color: #fff0b8;
+    }
+
+    .danger {
+      border-left: 4px solid var(--red);
+      padding-left: 14px;
+      color: #ffd0d0;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GitHub Backup Guide</h1>
+    <p class="subtitle">HKM 教學檔：本專案如何用 GitHub 備份、復原，以及相關專有名詞說明。</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>目前設定</h2>
+      <div class="grid">
+        <div class="card">
+          <p><span class="badge">GitHub 帳號</span><strong>Yunkumom</strong></p>
+          <p><span class="badge">備份 Repo</span><strong>Yunkumom/Backup</strong></p>
+          <p><span class="badge">權限</span>Private repo，帳號具備 Admin 權限。</p>
+        </div>
+        <div class="card">
+          <p><span class="badge">備份資料夾</span><strong>0618 投資簡報設計_v1.1/</strong></p>
+          <p><span class="badge">遠端位置</span><a href="https://github.com/Yunkumom/Backup">https://github.com/Yunkumom/Backup</a></p>
+          <p><span class="badge">最新備份 Commit</span><code>facc37efae71289e31a5681cd5e97e039000391c</code></p>
+        </div>
+      </div>
+      <p class="warn">安全提醒：不要把 GitHub token、密碼、私鑰或瀏覽器登入碼寫進任何專案檔案。GitHub CLI 會把登入憑證放在系統 keyring，不需要手動保存。</p>
+    </section>
+
+    <section>
+      <h2>第一次登入 GitHub CLI</h2>
+      <p>如果換電腦，或本機 GitHub 權限失效，先安裝並登入 <code>gh</code>。</p>
+      <pre><code>brew install gh
+gh auth login --hostname github.com --git-protocol https --web</code></pre>
+      <p>登入流程選項建議：</p>
+      <ol>
+        <li>選 <code>GitHub.com</code>。</li>
+        <li>選 <code>HTTPS</code>。</li>
+        <li>遇到 <code>Authenticate Git with your GitHub credentials?</code> 選 <code>Y</code>。</li>
+        <li>終端機會顯示一組 <code>XXXX-XXXX</code> 裝置碼，把它輸入 GitHub 的 Device Activation 頁面。</li>
+      </ol>
+      <p>登入後檢查：</p>
+      <pre><code>gh auth status
+gh repo view Yunkumom/Backup --json nameWithOwner,viewerPermission,isPrivate,defaultBranchRef</code></pre>
+      <p>看到 <code>viewerPermission</code> 是 <code>ADMIN</code>、<code>MAINTAIN</code> 或 <code>WRITE</code>，就代表可以上傳備份。</p>
+    </section>
+
+    <section>
+      <h2>日常備份流程</h2>
+      <p>建議用一個暫存 clone 做備份，不要直接改動原始專案資料夾的 Git 狀態。</p>
+      <pre><code>tmpdir=$(mktemp -d)
+git clone https://github.com/Yunkumom/Backup.git "$tmpdir/Backup"
+cd "$tmpdir/Backup"
+
+rsync -a --delete \
+  --exclude='.git/' \
+  --exclude='.DS_Store' \
+  --exclude='~$*' \
+  "/Users/linker/Library/CloudStorage/GoogleDrive-kenimaster123@gmail.com/其他電腦/2022PREDATOR HELIOS/AI Agent/Antigravity/Obsidian/0618 投資簡報設計_v1.1/" \
+  "0618 投資簡報設計_v1.1/"
+
+git status -sb
+git add "0618 投資簡報設計_v1.1"
+git commit -m "Update 0618 investment presentation backup"
+git push origin main</code></pre>
+      <p class="warn">使用 <code>rsync --delete</code> 代表備份端會完全跟本機資料夾同步。本機刪掉的檔案，備份 repo 下一次也會刪掉，但 GitHub 仍可從舊 commit 找回。</p>
+    </section>
+
+    <section>
+      <h2>復原流程</h2>
+      <h3>方法 A：下載整個 repo</h3>
+      <ol>
+        <li>打開 <a href="https://github.com/Yunkumom/Backup">Yunkumom/Backup</a>。</li>
+        <li>按 <code>Code</code>。</li>
+        <li>選 <code>Download ZIP</code>。</li>
+        <li>解壓縮後，找到 <code>0618 投資簡報設計_v1.1</code> 資料夾。</li>
+      </ol>
+
+      <h3>方法 B：用 git clone 復原</h3>
+      <pre><code>git clone https://github.com/Yunkumom/Backup.git
+open Backup</code></pre>
+
+      <h3>方法 C：復原到指定版本</h3>
+      <p>如果想回到某一個舊版本，先查 commit，再切到那個版本。</p>
+      <pre><code>git log --oneline
+git checkout facc37e</code></pre>
+      <p>看完舊版後，如果要回到最新狀態：</p>
+      <pre><code>git checkout main
+git pull</code></pre>
+    </section>
+
+    <section>
+      <h2>專有名詞表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>名詞</th>
+            <th>意思</th>
+            <th>本專案中的用法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Git</td>
+            <td>版本控制工具，會記錄檔案每次變更。</td>
+            <td>用來保存簡報資料夾的每個備份版本。</td>
+          </tr>
+          <tr>
+            <td>GitHub</td>
+            <td>放 Git repo 的雲端平台。</td>
+            <td>用 <code>Yunkumom/Backup</code> 當雲端備份位置。</td>
+          </tr>
+          <tr>
+            <td>Repository / Repo</td>
+            <td>一個 Git 專案倉庫。</td>
+            <td><code>Backup</code> 是專門放備份的 repo。</td>
+          </tr>
+          <tr>
+            <td>Private Repo</td>
+            <td>只有授權帳號可以看的私有倉庫。</td>
+            <td>投資簡報與原始資料放在私有 repo，避免公開。</td>
+          </tr>
+          <tr>
+            <td>Commit</td>
+            <td>一次版本快照，有唯一編號。</td>
+            <td>目前備份版本是 <code>facc37e...</code>。</td>
+          </tr>
+          <tr>
+            <td>Branch</td>
+            <td>版本線。常見主線叫 <code>main</code>。</td>
+            <td>本備份 repo 使用 <code>main</code> 分支。</td>
+          </tr>
+          <tr>
+            <td>Clone</td>
+            <td>把 GitHub repo 複製到本機。</td>
+            <td>備份或復原時會 clone <code>Yunkumom/Backup</code>。</td>
+          </tr>
+          <tr>
+            <td>Push</td>
+            <td>把本機 commit 上傳到 GitHub。</td>
+            <td>更新備份後，用 <code>git push origin main</code> 上傳。</td>
+          </tr>
+          <tr>
+            <td>Pull</td>
+            <td>把 GitHub 最新版本拉回本機。</td>
+            <td>復原或更新本機備份 clone 時使用。</td>
+          </tr>
+          <tr>
+            <td>Remote / Origin</td>
+            <td>遠端 repo 的別名。<code>origin</code> 通常代表原始 GitHub 位置。</td>
+            <td><code>origin</code> 指向 <code>https://github.com/Yunkumom/Backup.git</code>。</td>
+          </tr>
+          <tr>
+            <td>GitHub CLI / gh</td>
+            <td>GitHub 官方命令列工具。</td>
+            <td>用來登入 GitHub，讓本機 git 有權限 push。</td>
+          </tr>
+          <tr>
+            <td>Token</td>
+            <td>GitHub 用來授權工具操作帳號的憑證。</td>
+            <td><code>gh auth login</code> 會自動處理，不要手動貼到檔案。</td>
+          </tr>
+          <tr>
+            <td>.DS_Store</td>
+            <td>macOS Finder 產生的系統檔。</td>
+            <td>備份時排除，不需要上傳。</td>
+          </tr>
+          <tr>
+            <td>Office 暫存檔</td>
+            <td>Word/Excel 開啟檔案時產生的 <code>~$</code> 開頭檔案。</td>
+            <td>備份時排除，避免上傳無用暫存檔。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>常見問題</h2>
+      <h3>Device Activation 頁面沒有收到驗證碼？</h3>
+      <p>那不是 email 驗證碼。要回到終端機看 <code>gh auth login</code> 顯示的 <code>XXXX-XXXX</code> 裝置碼，輸入 GitHub 頁面。</p>
+
+      <h3>出現 403 Write access not granted？</h3>
+      <p>代表本機 git 沒有用正確 GitHub 權限。重新執行 <code>gh auth login</code>，並確認登入的是擁有 <code>Yunkumom/Backup</code> 權限的帳號。</p>
+
+      <h3>為什麼之前放過 secondbrain？</h3>
+      <p>一開始用 <code>secondbrain</code> 作為臨時私有備份位置；後來已移到 <code>Backup</code> repo，並從 <code>secondbrain</code> 移除同名資料夾。</p>
+
+      <p class="danger">不要用 <code>git reset --hard</code> 或刪除本機資料夾來做復原，除非已經確認 GitHub 上有你要的版本，而且知道會覆蓋哪些檔案。</p>
+    </section>
+  </main>
+</body>
+</html>

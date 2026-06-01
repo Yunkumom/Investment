@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投資策略研習 | HTML 簡報</title>
+  <meta name="description" content="以物理建模、退休金制度與互動模擬重新設計的投資策略教師研習 HTML 簡報。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f4ed;
+      --ink: #202124;
+      --muted: #72706c;
+      --line: #ded7cc;
+      --panel: rgba(255, 252, 246, 0.78);
+      --panel-strong: #fffaf1;
+      --gold: #ad865c;
+      --green: #3f7c68;
+      --blue: #486f9c;
+      --red: #ad5147;
+      --violet: #6f618f;
+      --shadow: 0 24px 70px rgba(69, 55, 37, 0.12);
+      --font: 'Outfit', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(173, 134, 92, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(72, 111, 156, 0.12), transparent 26%),
+        linear-gradient(135deg, #fbf8f1 0%, var(--bg) 62%, #eee7db 100%);
+      color: var(--ink);
+      display: grid;
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow: auto;
+      padding: clamp(0.45rem, 1vw, 1rem);
+      place-items: center;
+    }
+
+    .deck {
+      aspect-ratio: 16 / 9;
+      background: rgba(255, 252, 246, 0.22);
+      border: 1px solid rgba(173, 134, 92, 0.12);
+      border-radius: 12px;
+      box-shadow: 0 26px 80px rgba(69, 55, 37, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 0 auto;
+      max-width: none;
+      min-height: 0;
+      min-width: min(100%, 720px);
+      padding: clamp(1.1rem, 2.2vw, 2.35rem);
+      width: min(1600px, calc(100vw - clamp(0.9rem, 2vw, 2rem)));
+    }
+
+    .slides {
+      align-items: stretch;
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      grid-area: 1 / 1;
+      max-height: 100%;
+      overflow: auto;
+      padding: 0.15rem 0.35rem 0.5rem 0.15rem;
+      opacity: 0;
+      pointer-events: none;
+      scrollbar-gutter: stable both-edges;
+      overscroll-behavior: contain;
+      transform: translateY(16px);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      visibility: hidden;
+    }
+
+    .slide::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+
+    .slide::-webkit-scrollbar-track {
+      background: rgba(222, 215, 204, 0.36);
+      border-radius: 999px;
+    }
+
+    .slide::-webkit-scrollbar-thumb {
+      background: rgba(173, 134, 92, 0.52);
+      border-radius: 999px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .slide.compact .slide-header {
+      margin-bottom: 1.2rem;
+    }
+
+    .slide.compact h1 {
+      font-size: clamp(1.85rem, 3.25vw, 2.65rem);
+      max-width: 1180px;
+    }
+
+    .slide.compact .panel {
+      padding: 1.15rem;
+    }
+
+    .slide.compact p {
+      font-size: 0.96rem;
+      line-height: 1.58;
+    }
+
+    .slide.compact .slider-group {
+      gap: 0.48rem;
+      margin-top: 0.45rem;
+    }
+
+    .slide.compact .metric-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .slide.compact .metric {
+      min-height: 78px;
+      padding: 0.52rem;
+    }
+
+    .slide.compact .metric-label {
+      font-size: 0.62rem;
+    }
+
+    .slide.compact .metric-value {
+      font-size: 0.86rem;
+    }
+
+    .slide-header {
+      margin-bottom: 2.4rem;
+    }
+
+    .slide-number {
+      color: var(--gold);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.22;
+      max-width: 1050px;
+    }
+
+    h2,
+    h3 {
+      letter-spacing: 0;
+    }
+
+    p {
+      color: var(--ink);
+      font-size: 1.06rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    strong {
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.wide {
+      grid-template-columns: 1fr 1.35fr;
+    }
+
+    .panel,
+    .mini-card {
+      background: var(--panel);
+      border: 1px solid rgba(173, 134, 92, 0.2);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 1.65rem;
+    }
+
+    .mini-card {
+      border-radius: 8px;
+      min-height: 160px;
+      padding: 1.25rem;
+    }
+
+    .panel-title,
+    .mini-title {
+      align-items: center;
+      color: var(--muted);
+      display: flex;
+      font-size: 0.82rem;
+      font-weight: 700;
+      gap: 0.55rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .panel-title::before,
+    .mini-title::before {
+      background: var(--gold);
+      border-radius: 999px;
+      content: "";
+      height: 7px;
+      width: 7px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      list-style: none;
+    }
+
+    .list li {
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.65;
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .list li::before {
+      color: var(--gold);
+      content: "-";
+      left: 0;
+      position: absolute;
+    }
+
+    .question {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .question h2 {
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      font-weight: 300;
+      line-height: 1.12;
+    }
+
+    .answer {
+      display: none;
+      margin-top: 1.25rem;
+    }
+
+    .answer.visible {
+      display: block;
+    }
+
+    .btn,
+    .text-link {
+      align-items: center;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 600;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0 1rem;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      width: fit-content;
+    }
+
+    .btn {
+      background: rgba(255, 250, 241, 0.72);
+    }
+
+    .btn:hover,
+    .text-link:hover {
+      background: var(--gold);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      min-height: 38px;
+      padding: 0 0.95rem;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .scale {
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      border-radius: 999px;
+      height: 14px;
+      margin: 1.25rem 0;
+      position: relative;
+    }
+
+    .scale-marker {
+      background: var(--ink);
+      border: 3px solid var(--panel-strong);
+      border-radius: 999px;
+      height: 28px;
+      left: 50%;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+    }
+
+    .slider-group {
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .control-field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .control-field select {
+      background: rgba(255, 250, 241, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 0.98rem;
+      min-height: 42px;
+      padding: 0 0.75rem;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
+    }
+
+    .source-note {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    .source-note a {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .evidence-figure {
+      background: rgba(255, 250, 241, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    .evidence-figure img {
+      display: block;
+      max-height: 270px;
+      object-fit: contain;
+      width: 100%;
+    }
+
+    .evidence-figure figcaption {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .risk-evidence-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1.05fr 0.95fr;
+      margin-top: 1rem;
+    }
+
+    .risk-evidence-grid .evidence-figure {
+      margin-top: 0;
+    }
+
+    .risk-evidence-grid .evidence-figure img {
+      max-height: 235px;
+    }
+
+    .slide.compact .risk-evidence-grid {
+      gap: 0.75rem;
+    }
+
+    .slide.compact .risk-evidence-grid .evidence-figure img {
+      max-height: 205px;
+    }
+
+    .slide.compact .chart-caption,
+    .slide.compact .evidence-figure figcaption {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .slide.compact .divergence-card svg {
+      height: 215px;
+    }
+
+    .divergence-card {
+      background: rgba(255, 250, 241, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .divergence-card svg {
+      display: block;
+      height: auto;
+      width: 100%;
+    }
+
+    .chart-caption {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .slide.compact .source-note {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      word-break: break-word;
+    }
+
+    .metric-grid {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 1rem;
+    }
+
+    .metric {
+      background: rgba(255, 250, 241, 0.74);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 68px;
+      padding: 0.65rem;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+
+    .legend-item {
+      align-items: center;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      font-family: var(--font);
+      font-size: 0.86rem;
+      gap: 0.38rem;
+      opacity: 0.45;
+      padding: 0;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .legend-item.active {
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    .legend-item:hover {
+      color: var(--ink);
+      opacity: 0.82;
+    }
+
+    .legend-dot {
+      border-radius: 999px;
+      height: 10px;
+      width: 10px;
+    }
+
+    .definition-grid {
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0.55rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 0.9rem;
+      padding-top: 0.8rem;
+    }
+
+    .definition-item {
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .definition-item strong {
+      color: var(--ink);
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 0.18rem;
+    }
+
+    canvas {
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,250,241,0.55));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: block;
+      height: 250px;
+      width: 100%;
+    }
+
+    .flow {
+      align-items: center;
+      display: grid;
+      gap: 0.8rem;
+      grid-template-columns: 1fr 0.25fr 1fr 0.25fr 1fr;
+      margin-top: 1rem;
+    }
+
+    .flow-node {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 112px;
+      padding: 1rem;
+    }
+
+    .flow-arrow {
+      color: var(--gold);
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .big-line {
+      color: var(--ink);
+      font-size: clamp(2rem, 4.6vw, 4rem);
+      font-weight: 300;
+      line-height: 1.2;
+    }
+
+    .closing {
+      align-items: center;
+      display: grid;
+      min-height: 430px;
+      text-align: center;
+    }
+
+    .closing p {
+      margin: 1.5rem auto 0;
+      max-width: 780px;
+    }
+
+    .slide-footer {
+      align-items: center;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 1rem;
+      flex: 0 0 auto;
+      grid-template-columns: 1fr auto 1fr;
+      margin-top: clamp(0.75rem, 1.4vw, 1.3rem);
+      padding-top: clamp(0.55rem, 1vw, 0.95rem);
+      width: 100%;
+    }
+
+    .footer-info {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+    }
+
+    .progress {
+      align-items: center;
+      display: flex;
+      gap: 0.42rem;
+      justify-content: center;
+    }
+
+    .dot {
+      background: transparent;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      cursor: pointer;
+      height: 8px;
+      opacity: 0.45;
+      padding: 0;
+      transition: width 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      width: 8px;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      opacity: 1;
+      width: 26px;
+    }
+
+    .slide-nav {
+      display: flex;
+      gap: 1.1rem;
+      justify-content: flex-end;
+    }
+
+    .nav-btn {
+      background: none;
+      border: 0;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      opacity: 0.82;
+    }
+
+    .nav-btn:hover {
+      color: var(--gold);
+    }
+
+    .nav-btn[disabled] {
+      cursor: not-allowed;
+      opacity: 0.25;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        align-items: start;
+        justify-items: start;
+        padding: 0.75rem;
+      }
+
+      .deck {
+        min-width: 760px;
+        width: 760px;
+      }
+
+      .grid.two,
+      .grid.three,
+      .grid.wide,
+      .risk-evidence-grid,
+      .metric-grid,
+      .definition-grid,
+      .flow,
+      .slide-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+
+      .question {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .slide-nav {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <main class="slides" aria-live="polite">
+      <section class="slide active" data-title="法律與教學聲明">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 01 / 14</div>
+          <h1>法律與教學聲明</h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">投顧紅線先講清楚</h2>
+            <ul class="list">
+              <li>本研習是學術研究、教學方法與模型思考分享。</li>
+              <li>不推薦個股、不預測買賣點、不收取投資諮詢對價。</li>
+              <li>所有歷史數據與模擬，只作為模型校準、壓力測試與課堂探究範例。</li>
+            </ul>
+            <p class="source-note">
+              官方法規來源：
+              <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0400121" target="_blank" rel="noopener">全國法規資料庫全文</a>、
+              <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=4&pcode=G0400121" target="_blank" rel="noopener">第 4 條</a>、
+              <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=107&pcode=G0400121" target="_blank" rel="noopener">第 107 條</a>
+            </p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">課程定位</h2>
+            <ul class="list">
+              <li>重點不是「買什麼」，而是「如何建模」。</li>
+              <li>從 Excel、Python 到 AI，示範高中探究與實作可以如何碰觸真實世界問題。</li>
+              <li>把理財教育放回科學素養：假設、資料、模型、邊界與風險。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投顧邊界案例">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 02 / 14</div>
+          <h1>實務案例：收費講投資，界線在哪裡？</h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">案例情境</h2>
+            <p>有人舉辦收費投資講座，分享長年投資經驗、過去股市發展、產業股票技術理論與一般性投資訊息。</p>
+            <p>問題不是「能不能談投資」，而是內容是否已經滑向個別有價證券的價值分析、投資判斷或推介建議。</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">判斷關鍵</h2>
+            <ul class="list">
+              <li><strong>可作為教學邊界</strong>：大盤趨勢、產業背景、歷史資料、技術理論與模型方法。</li>
+              <li><strong>必須避開</strong>：個別股票價值分析、買賣點預測、推介建議，或實質導向特定標的的判斷。</li>
+              <li><strong>本研習定位</strong>：只講模型、制度、歷史壓力測試與風險，不提供投資諮詢。</li>
+            </ul>
+            <p class="source-note">
+              案例來源：
+              <a href="https://www.cflaw.com.tw/news/details.php?id=49422&group_id=2332" target="_blank" rel="noopener">進豐聯合法律事務所法律教室</a>；
+              核心法理：
+              <a href="https://cons.judicial.gov.tw/docdata.aspx?fid=100&id=310815" target="_blank" rel="noopener">司法院釋字第 634 號</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="為什麼是這堂課">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 03 / 14</div>
+          <h1>為什麼是這堂課</h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">故事入口</h2>
+            <p>這不是一堂從金融術語開始的課，而是一段從單一個股、指數化投資、Excel 模型，到物理思維重新整理的故事。</p>
+            <p>盧老師與學生探究活動的對話，是把模型轉成教師研習語言的契機。</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">時間軸</h2>
+            <ul class="list">
+              <li><strong>2013 前</strong>：投資主要由家庭協助，先有市場參與的背景經驗。</li>
+              <li><strong>2013-2019</strong>：開始主動用自己的資金學投資，買價值股、龍頭股與單一個股。</li>
+              <li><strong>2019</strong>：接觸指數化投資，開始用 Excel 思考「單一公司會不會衰退」。</li>
+              <li><strong>2022 後</strong>：建出較完整模型，再把學生探究與盧老師的對話轉成教學入口。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投資最大風險是什麼">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 04 / 14</div>
+          <h1>投資最大風險是什麼？</h1>
+        </div>
+        <div class="panel">
+          <div class="question">
+            <h2>先不要談報酬。<br>投資最慘會多慘？</h2>
+            <button class="btn" type="button" data-reveal="risk-answer">請老師先回答，再揭示</button>
+          </div>
+          <div class="answer" id="risk-answer">
+            <div class="grid two">
+              <div class="mini-card">
+                <h3 class="mini-title">看得見的慘</h3>
+                <p>市場下跌、資產縮水、帳面虧損，讓人恐慌到想離場。</p>
+              </div>
+              <div class="mini-card">
+                <h3 class="mini-title">更深的慘</h3>
+                <p>真正危險不是波動本身，而是被迫出局，或到人生後段才發現自己根本沒有累積足夠資產。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide compact" data-title="兩種風險">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 05 / 14</div>
+          <h1>投資風險不是一種，而是兩種</h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">Liquidity Risk</h2>
+            <p><strong>流動性風險</strong>是你在最低點被迫賣出。不是你想不想長期投資，而是生活、債務或槓桿把你推出場外。</p>
+            <div class="scale"><span class="scale-marker" style="left: 18%"></span></div>
+            <p>物理對照：觸碰吸收壁，系統進入不可逆的出局狀態。</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">Underinvestment Risk</h2>
+            <p><strong>投資不足風險</strong>是你太少參與成長。到退休、高齡或工作機會下降時，才發現時間已經不夠。</p>
+            <div class="scale"><span class="scale-marker" style="left: 82%"></span></div>
+            <p>物理對照：碰撞截面太小，長期成長紅利幾乎撞不到你。</p>
+          </div>
+        </div>
+        <div class="risk-evidence-grid">
+          <figure class="evidence-figure">
+            <img src="raw_data/03_展示用模型與素材/投影片圖表/dotComBubble_NDX.png" alt="TradingView screenshot showing Nasdaq 100 index around the dot-com bubble, with a sharp peak and long drawdown before recovery.">
+            <figcaption>Liquidity Risk：2000 到 2015 的 NDX 歷史衝擊。這張圖不是要說不能買在高點，而是要說如果現金流、債務或槓桿在低點逼你賣出，波動就會變成出局。</figcaption>
+          </figure>
+          <div class="divergence-card" aria-label="投資不足風險分岔圖">
+            <svg viewBox="0 0 720 300" role="img" aria-labelledby="underinvestment-title underinvestment-desc">
+              <title id="underinvestment-title">1985 到 2025 不同曝險比例的 40 年資產分岔圖</title>
+              <desc id="underinvestment-desc">比較 100% QQQ、70/30 QQQ BOXX、60/40 QQQ BOXX 與 100% BOXX 從 1985 年開始的總資產路徑，終點標出 2025 年最新值。</desc>
+              <rect width="720" height="300" fill="#fffaf1"></rect>
+              <text x="34" y="28" fill="#202124" font-size="15" font-weight="700">Underinvestment Risk：40 年後，曝險不足會拉開人生終點</text>
+              <g stroke="rgba(32,33,36,0.13)" stroke-width="1">
+                <line x1="48" y1="242" x2="568" y2="242"></line>
+                <line x1="48" y1="149.2" x2="568" y2="149.2"></line>
+                <line x1="48" y1="56.4" x2="568" y2="56.4"></line>
+                <line x1="234.3" y1="32" x2="234.3" y2="242"></line>
+                <line x1="430.3" y1="32" x2="430.3" y2="242"></line>
+                <line x1="561.1" y1="32" x2="561.1" y2="242"></line>
+              </g>
+              <g fill="#72706c" font-size="10">
+                <text x="16" y="246">$0</text>
+                <text x="5" y="153">$1M</text>
+                <text x="5" y="60">$2M</text>
+                <text x="34" y="263">1985</text>
+                <text x="221" y="263">2000</text>
+                <text x="418" y="263">2015</text>
+                <text x="548" y="263">2025</text>
+              </g>
+              <path d="M48.0,241.1 L51.3,240.9 L64.3,240.8 L77.3,240.7 L90.3,240.5 L103.4,240.1 L116.6,240.3 L129.7,239.2 L142.7,239.0 L155.7,238.6 L168.7,238.6 L181.8,237.1 L195.0,234.8 L208.1,233.5 L221.1,226.5 L234.1,210.7 L247.1,222.3 L260.4,227.9 L273.4,233.3 L286.5,229.7 L299.5,228.3 L312.5,228.1 L325.5,227.2 L338.8,225.4 L351.8,231.3 L364.9,226.3 L377.9,223.3 L390.9,222.8 L404.2,219.0 L417.2,212.2 L430.2,206.3 L443.3,203.3 L456.3,201.0 L469.3,188.1 L482.6,187.9 L495.6,167.9 L508.6,133.4 L521.7,104.4 L534.7,149.8 L547.7,100.2 L561.0,62.2 L568.0,47.6" fill="none" stroke="#3f7c68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,240.9 L64.3,240.9 L77.3,240.8 L90.3,240.7 L103.4,240.4 L116.6,240.5 L129.7,239.8 L142.7,239.6 L155.7,239.5 L168.7,239.4 L181.8,238.6 L195.0,237.5 L208.1,236.8 L221.1,233.8 L234.1,227.8 L247.1,231.4 L260.4,233.4 L273.4,235.6 L286.5,233.7 L299.5,233.0 L312.5,232.8 L325.5,232.3 L338.8,231.4 L351.8,234.0 L364.9,231.2 L377.9,229.7 L390.9,229.3 L404.2,227.5 L417.2,224.3 L430.2,221.8 L443.3,220.4 L456.3,219.3 L469.3,214.1 L482.6,213.7 L495.6,206.2 L508.6,194.1 L521.7,184.8 L534.7,197.5 L547.7,180.3 L561.0,168.2 L568.0,163.6" fill="none" stroke="#486f9c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,241.0 L64.3,240.9 L77.3,240.8 L90.3,240.7 L103.4,240.5 L116.6,240.6 L129.7,240.0 L142.7,239.9 L155.7,239.7 L168.7,239.6 L181.8,239.0 L195.0,238.1 L208.1,237.6 L221.1,235.4 L234.1,231.4 L247.1,233.6 L260.4,234.9 L273.4,236.5 L286.5,235.0 L299.5,234.5 L312.5,234.3 L325.5,233.9 L338.8,233.2 L351.8,235.0 L364.9,232.9 L377.9,231.8 L390.9,231.5 L404.2,230.1 L417.2,227.9 L430.2,226.0 L443.3,225.0 L456.3,224.2 L469.3,220.6 L482.6,220.3 L495.6,215.3 L508.6,207.5 L521.7,201.6 L534.7,209.1 L547.7,198.0 L561.0,190.5 L568.0,187.6" fill="none" stroke="#ad865c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,241.1 L64.3,241.0 L77.3,241.0 L90.3,241.0 L103.4,240.9 L116.6,240.9 L129.7,240.9 L142.7,240.8 L155.7,240.8 L168.7,240.8 L181.8,240.7 L195.0,240.7 L208.1,240.7 L221.1,240.6 L234.1,240.6 L247.1,240.5 L260.4,240.5 L273.4,240.5 L286.5,240.4 L299.5,240.4 L312.5,240.3 L325.5,240.3 L338.8,240.2 L351.8,240.2 L364.9,240.1 L377.9,240.0 L390.9,240.0 L404.2,239.9 L417.2,239.9 L430.2,239.8 L443.3,239.7 L456.3,239.7 L469.3,239.6 L482.6,239.5 L495.6,239.4 L508.6,239.4 L521.7,239.3 L534.7,239.2 L547.7,239.1 L561.0,239.0 L568.0,239.0" fill="none" stroke="#72706c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <g stroke="rgba(32,33,36,0.35)" stroke-width="1">
+                <line x1="568" y1="47.6" x2="584" y2="42"></line>
+                <line x1="568" y1="163.6" x2="584" y2="152"></line>
+                <line x1="568" y1="187.6" x2="584" y2="184"></line>
+                <line x1="568" y1="239.0" x2="584" y2="228"></line>
+              </g>
+              <g font-size="11" font-weight="700">
+                <text x="588" y="45" fill="#3f7c68">100% QQQ $2.10M</text>
+                <text x="588" y="155" fill="#486f9c">70/30 $0.84M</text>
+                <text x="588" y="187" fill="#ad865c">60/40 $0.59M</text>
+                <text x="588" y="231" fill="#72706c">BOXX $32.5k</text>
+              </g>
+              <g font-size="10" fill="#72706c">
+                <text x="48" y="286">資料：Since Inception Annual Full Rebalancing；1985-09-30 起始 $10k，2025-07-14 最新值。</text>
+              </g>
+            </svg>
+            <div class="chart-caption">Underinvestment Risk：40 年下來，差距不只是百分比，而是人生終點的資產層級。這裡用 100% QQQ、70/30、60/40 與 100% BOXX 對照，每條線右側標示 2025 最新總資產。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="風險平衡">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 06 / 14</div>
+          <h1>科學理財是在兩種風險之間找平衡</h1>
+        </div>
+        <div class="panel">
+          <div class="tab-row" role="tablist" aria-label="風險情境">
+            <button class="tab active" type="button" data-tab="safe">完全不投資</button>
+            <button class="tab" type="button" data-tab="leveraged">過度槓桿</button>
+            <button class="tab" type="button" data-tab="balanced">長期待在場上</button>
+          </div>
+          <div class="tab-content active" id="safe">
+            <p>看似安全，但退休時可能資產不足。你避開了波動，卻也放棄了參與人類成長的截面。</p>
+          </div>
+          <div class="tab-content" id="leveraged">
+            <p>看似加速，但一次極端事件就可能被強迫賣出。你把吸收壁拉到自己腳邊。</p>
+          </div>
+          <div class="tab-content" id="balanced">
+            <p>保留流動性，同時持續投入。真正的目標不是每天贏，而是讓自己有資格承受時間。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="給老師的小禮物">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 07 / 14</div>
+          <h1>進入模型前，先送老師一個研究工具</h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">泛科學研究與 YTBLP</h2>
+            <p>這一段可以示範如何用 AI 與研究工具快速整理影片、文章、制度資料與爭議脈絡。</p>
+            <p>它是給老師的小禮物：不是只拿到投影片，而是拿到一套自己也能研究問題的方法。</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">互動流程</h2>
+            <ul class="list">
+              <li>請老師丟出一個想研究的議題。</li>
+              <li>示範如何蒐集、摘要、比對資料。</li>
+              <li>最後再問：我們能不能把這件事變成模型？</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide compact" data-title="質押壓力測試">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 08 / 14</div>
+          <h1>質押借貸壓力測試：資產成長與負債滾動要一起看</h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">互動參數</h2>
+            <div class="slider-group">
+              <div class="control-field">
+                <label for="pledge-strategy">Raw data 策略</label>
+                <select id="pledge-strategy">
+                  <option value="703_AFR">703 AFR：QQQ 70 / BOXX 30</option>
+                  <option value="604_AFR">604 AFR：QQQ 60 / BOXX 40</option>
+                  <option value="001_AFR">001 AFR：BOXX 100</option>
+                  <option value="703_APR">703 APR：部分再平衡</option>
+                </select>
+              </div>
+              <label for="pledge-rate">每年質押提領率：<strong><span id="pledge-rate-value">2.0</span>%</strong></label>
+              <input id="pledge-rate" type="range" min="1" max="4" step="0.25" value="2">
+              <label for="loan-rate">質押借款利率：<strong><span id="loan-rate-value">6.0</span>%</strong></label>
+              <input id="loan-rate" type="range" min="3" max="10" step="0.5" value="6">
+            </div>
+            <p>CR 在 raw_data 是 <strong>Stock pledge</strong>：用資產抵押取現；負債按利息滾動，維持率守不住就接近出局線。</p>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="metric-label">最低維持率</div>
+                <div class="metric-value" id="min-ratio">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">首次完全復原</div>
+                <div class="metric-value" id="recovery-date">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">最新資產 / 負債</div>
+                <div class="metric-value" id="latest-assets">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">最新淨值</div>
+                <div class="metric-value" id="latest-net">--</div>
+              </div>
+            </div>
+            <p class="source-note" id="pledge-source">資料來源：raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/...</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">資產、負債與維持率門檻</h2>
+            <canvas id="pledge-chart" width="720" height="320"></canvas>
+            <div class="chart-legend">
+              <button class="legend-item active" type="button" data-series="assets" aria-pressed="true"><span class="legend-dot" style="background:#3f7c68"></span>總資產</button>
+              <button class="legend-item active" type="button" data-series="debt" aria-pressed="true"><span class="legend-dot" style="background:#ad5147"></span>負債</button>
+              <button class="legend-item active" type="button" data-series="net" aria-pressed="true"><span class="legend-dot" style="background:#486f9c"></span>淨值</button>
+              <button class="legend-item active" type="button" data-series="maintenance160" aria-pressed="true"><span class="legend-dot" style="background:#ad865c"></span>160% 維持率線</button>
+              <button class="legend-item active" type="button" data-series="maintenance130" aria-pressed="true"><span class="legend-dot" style="background:#202124"></span>130% 強制處分線</button>
+            </div>
+            <div class="definition-grid" aria-label="圖表定義">
+              <div class="definition-item"><strong>總資產</strong>抵押池市值，尚未扣除借款。</div>
+              <div class="definition-item"><strong>負債</strong>質押取現本金加累積利息。</div>
+              <div class="definition-item"><strong>淨值</strong>總資產減負債後的權益。</div>
+              <div class="definition-item"><strong>維持率線</strong>負債 × 1.6 / 1.3；總資產碰到線就是該維持率。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="制度脈絡">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 09 / 14</div>
+          <h1>退休金制度：模型背後有制度選擇</h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">台灣 112 年新制教師退休金</h2>
+            <p>制度頁要把「我每年能不能持續參與市場」講清楚。提撥、預設選項、投資教育與流動性安排，最後都會回到同一件事：不要在退休前被迫出局。</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">美國 401(k) 的歷史爭議</h2>
+            <p>美國不是一開始就設計完美。401(k) 也經歷過參與率不足、預設選項、投資教育與自動加入等制度修正。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="蒙地卡羅的缺陷">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 10 / 14</div>
+          <h1>蒙地卡羅有用，但它也會誤導</h1>
+        </div>
+        <div class="grid two">
+          <div class="mini-card">
+            <h2 class="mini-title">過度樂觀</h2>
+            <p>如果只抽平均報酬，卻沒有把 2000、2008 這種路徑放進來，模型會像漂亮的童話。</p>
+          </div>
+          <div class="mini-card">
+            <h2 class="mini-title">過度悲觀</h2>
+            <p>如果只盯著最低點，卻沒有看資產復原後如何重新拉開與負債的距離，模型會讓人不敢開始。</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:1.25rem">
+          <p>所以蒙地卡羅要放在第二層：先用 raw_data 的真實歷史壓力測試校準邊界，再用隨機路徑問不確定性。</p>
+        </div>
+      </section>
+
+      <section class="slide" data-title="2000 到 2015">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 11 / 14</div>
+          <h1>壓力測試：如果買在 2000 年高點</h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">為什麼選這段</h2>
+            <p>2000 年高點到 2015 年，是 raw_data 裡第一層壓力測試。它讓我們避開抽象爭論，直接問：如果開局很差，資產、負債與維持率能不能撐過去？</p>
+            <a href="model_lab.html" class="text-link" target="_blank" rel="noopener">打開模型實驗室</a>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">兩個判準</h2>
+            <ul class="list">
+              <li>Liquidity：維持率是否高於 160%，並遠離 130% 強制處分線。</li>
+              <li>Underinvestment：長期倍數是否足以覆蓋退休後真實生活支出。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="雙模擬">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 12 / 14</div>
+          <h1>同一份資料，要做兩種模擬</h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">流動性模擬</h2>
+            <ul class="list">
+              <li>用質押負債取代「賣出資產」這個動作。</li>
+              <li>觀察總資產、負債、淨值與維持率同時變化。</li>
+              <li>對應吸收壁：維持率若跌破門檻，就不是帳面虧損，而是出局風險。</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">投資不足模擬</h2>
+            <ul class="list">
+              <li>比較 703、604、001 等 raw_data 策略在壓力期後的長期倍數。</li>
+              <li>觀察太保守時，負債仍會成長，資產卻可能追不上人生需求。</li>
+              <li>對應碰撞截面：不是越安全越好，而是要有足夠截面參與成長。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投資的本質">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 13 / 14</div>
+          <h1>投資的本質：參與人類成長</h1>
+        </div>
+        <div class="panel">
+          <p>次級市場的短期價格波動接近布朗運動，但長期不是毫無方向。更準確地說，它像是<strong>帶漂移項的隨機過程</strong>：短期亂走，長期受生產力、企業盈餘與資本配置推動。</p>
+          <div class="flow">
+            <div class="flow-node"><strong>投資人</strong><br>願意承擔不確定性</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>市場定價</strong><br>讓資金流向更有效率的企業</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>公司成長</strong><br>創新、擴張、雇用與生產</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="薪火相傳">
+        <div class="closing">
+          <div>
+            <div class="slide-number">SLIDE 14 / 14</div>
+            <h1 class="big-line">薪火相傳，生生不息</h1>
+            <p>投資不是賭明天的漲跌，而是參與人類文明的長期接力。教育也是如此：把模型、方法與相信未來的勇氣，一代一代傳下去。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="slide-footer">
+      <div class="footer-info">投資策略研習 - 物理建模、退休金與人類成長</div>
+      <div class="progress" aria-label="簡報頁面選擇"></div>
+      <div class="slide-nav">
+        <button class="nav-btn" type="button" id="prev-slide" disabled>上一頁</button>
+        <button class="nav-btn" type="button" id="next-slide">下一頁</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.querySelector('.progress');
+    const prevButton = document.querySelector('#prev-slide');
+    const nextButton = document.querySelector('#next-slide');
+    let currentIndex = 0;
+
+    slides.forEach((_, index) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `前往第 ${index + 1} 頁`);
+      dot.addEventListener('click', () => showSlide(index));
+      progress.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll('.dot'));
+
+    function showSlide(index, shouldSyncHash = true) {
+      currentIndex = Math.max(0, Math.min(index, slides.length - 1));
+
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('active', slideIndex === currentIndex);
+      });
+
+      dots.forEach((dot, dotIndex) => {
+        dot.classList.toggle('active', dotIndex === currentIndex);
+      });
+
+      prevButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex === slides.length - 1;
+      document.title = `${slides[currentIndex].dataset.title} | 投資策略研習`;
+
+      if (shouldSyncHash) {
+        const nextHash = currentIndex === 0 ? '' : `#${currentIndex + 1}`;
+        history.replaceState(null, '', `${location.pathname}${nextHash}`);
+      }
+
+      if (slides[currentIndex].querySelector('#pledge-chart')) {
+        drawPledgeStress();
+      }
+    }
+
+    function readHashSlideIndex() {
+      const hashIndex = Number.parseInt(window.location.hash.replace('#', ''), 10);
+      return Number.isInteger(hashIndex) && hashIndex >= 1 ? hashIndex - 1 : 0;
+    }
+
+    prevButton.addEventListener('click', () => showSlide(currentIndex - 1));
+    nextButton.addEventListener('click', () => showSlide(currentIndex + 1));
+
+    document.addEventListener('keydown', (event) => {
+      const tagName = event.target.tagName.toLowerCase();
+      if (tagName === 'input' || tagName === 'button') return;
+
+      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        showSlide(currentIndex + 1);
+      }
+
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        showSlide(currentIndex - 1);
+      }
+    });
+
+    document.querySelectorAll('[data-reveal]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.getElementById(button.dataset.reveal).classList.toggle('visible');
+      });
+    });
+
+    document.querySelectorAll('.tab').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        button.closest('.panel').querySelectorAll('.tab').forEach((tab) => tab.classList.remove('active'));
+        button.closest('.panel').querySelectorAll('.tab-content').forEach((content) => content.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    const pledgeStrategies = {
+      "703_AFR": {
+        label: "703 AFR：QQQ 70 / BOXX 30",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/703AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 6562.87, 409.45, "year-end"],
+          ["2001-12-31", 5315.2, 635.27, "year-end"],
+          ["2002-12-30", 3933.89, 874.55, "year-end"],
+          ["2003-12-29", 5122.27, 1128.63, "year-end"],
+          ["2004-12-27", 5554.35, 1398.42, "year-end"],
+          ["2005-12-26", 5662.09, 1684.89, "year-end"],
+          ["2006-12-25", 5982.15, 1989.08, "year-end"],
+          ["2007-12-31", 6529.51, 2314.52, "year-end"],
+          ["2008-12-29", 4959.24, 2657.64, "year-end"],
+          ["2009-12-28", 6642.81, 3021.98, "year-end"],
+          ["2010-12-27", 7596.31, 3408.85, "year-end"],
+          ["2011-12-26", 7808.46, 3819.64, "year-end"],
+          ["2012-12-31", 8951.92, 4260.52, "year-end"],
+          ["2013-12-30", 10905.24, 4723.97, "year-end"],
+          ["2014-12-29", 12495.1, 5216.08, "year-end"],
+          ["2015-11-02", 13576.28, 5487.74, "full recovery"],
+          ["2015-12-28", 13358.17, 5738.63, "year-end"],
+          ["2016-12-26", 14028.76, 6293.49, "year-end"],
+          ["2017-12-25", 17249.89, 6882.65, "year-end"],
+          ["2018-12-31", 17457.72, 7516.69, "year-end"],
+          ["2019-12-30", 22126.58, 8181.5, "year-end"],
+          ["2020-12-28", 29537.11, 8887.41, "year-end"],
+          ["2021-12-27", 35308.39, 9636.98, "year-end"],
+          ["2022-12-26", 27477.96, 10432.9, "year-end"],
+          ["2023-12-25", 38074.48, 11278.03, "year-end"],
+          ["2024-12-30", 45552.17, 12189.25, "year-end"],
+          ["2025-07-14", 48372.01, 12789.49, "latest"]
+        ]
+      },
+      "604_AFR": {
+        label: "604 AFR：QQQ 60 / BOXX 40",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/604AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 7086.74, 409.45, "year-end"],
+          ["2001-12-31", 5962.91, 635.27, "year-end"],
+          ["2002-12-30", 4660.21, 874.55, "year-end"],
+          ["2003-12-29", 5886.86, 1128.63, "year-end"],
+          ["2004-12-27", 6337.72, 1398.42, "year-end"],
+          ["2005-12-26", 6470.26, 1684.89, "year-end"],
+          ["2006-12-25", 6811.48, 1989.08, "year-end"],
+          ["2007-12-31", 7375.45, 2314.52, "year-end"],
+          ["2008-12-29", 5886.74, 2657.64, "year-end"],
+          ["2009-12-28", 7624.91, 3021.98, "year-end"],
+          ["2010-12-27", 8595.71, 3408.85, "year-end"],
+          ["2011-12-26", 8838.31, 3819.64, "year-end"],
+          ["2012-12-31", 9986.3, 4260.52, "year-end"],
+          ["2013-12-30", 11896.84, 4723.97, "year-end"],
+          ["2014-12-29", 13434.48, 5216.08, "year-end"],
+          ["2015-11-02", 14479.48, 5487.74, "full recovery"],
+          ["2015-12-28", 14287.44, 5738.63, "year-end"],
+          ["2016-12-26", 14963.45, 6293.49, "year-end"],
+          ["2017-12-25", 17972.5, 6882.65, "year-end"],
+          ["2018-12-31", 18236.63, 7516.69, "year-end"],
+          ["2019-12-30", 22495.22, 8181.5, "year-end"],
+          ["2020-12-28", 29049.34, 8887.41, "year-end"],
+          ["2021-12-27", 34038.96, 9636.98, "year-end"],
+          ["2022-12-26", 27714.35, 10432.9, "year-end"],
+          ["2023-12-25", 36994, 11278.03, "year-end"],
+          ["2024-12-30", 43383.2, 12189.25, "year-end"],
+          ["2025-07-14", 45784.55, 12789.49, "latest"]
+        ]
+      },
+      "001_AFR": {
+        label: "001 AFR：BOXX 100",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/001AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 10229.98, 409.45, "year-end"],
+          ["2001-12-31", 10542.87, 635.27, "year-end"],
+          ["2002-12-30", 10859.16, 874.55, "year-end"],
+          ["2003-12-29", 11184.93, 1128.63, "year-end"],
+          ["2004-12-27", 11520.48, 1398.42, "year-end"],
+          ["2005-12-26", 11866.09, 1684.89, "year-end"],
+          ["2006-12-25", 12222.08, 1989.08, "year-end"],
+          ["2007-12-31", 12595.9, 2314.52, "year-end"],
+          ["2008-12-29", 12973.77, 2657.64, "year-end"],
+          ["2009-12-28", 13362.99, 3021.98, "year-end"],
+          ["2010-12-27", 13763.88, 3408.85, "year-end"],
+          ["2011-12-26", 14176.79, 3819.64, "year-end"],
+          ["2012-12-31", 14610.4, 4260.52, "year-end"],
+          ["2013-12-30", 15048.71, 4723.97, "year-end"],
+          ["2014-12-29", 15500.17, 5216.08, "year-end"],
+          ["2015-11-02", 15892.74, 5487.74, "full recovery"],
+          ["2015-12-28", 15965.18, 5738.63, "year-end"],
+          ["2016-12-26", 16444.13, 6293.49, "year-end"],
+          ["2017-12-25", 16937.46, 6882.65, "year-end"],
+          ["2018-12-31", 17455.5, 7516.69, "year-end"],
+          ["2019-12-30", 17979.17, 8181.5, "year-end"],
+          ["2020-12-28", 18518.54, 8887.41, "year-end"],
+          ["2021-12-27", 19074.1, 9636.98, "year-end"],
+          ["2022-12-26", 19646.32, 10432.9, "year-end"],
+          ["2023-12-25", 20235.71, 11278.03, "year-end"],
+          ["2024-12-30", 20854.63, 12189.25, "year-end"],
+          ["2025-07-14", 21189.22, 12789.49, "latest"]
+        ]
+      },
+      "703_APR": {
+        label: "703 APR：部分再平衡",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/2Partial_Rebalancing/post-2000/Annual_allocation每年提撥/703_APR_2000_CR_v4.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 6562.87, 209.45, "year-end"],
+          ["2001-12-31", 5534.85, 435.02, "year-end"],
+          ["2002-12-30", 4472.64, 674.05, "year-end"],
+          ["2003-12-29", 5465.85, 927.85, "year-end"],
+          ["2004-12-27", 5870.2, 1197.35, "year-end"],
+          ["2005-12-26", 6000.36, 1483.51, "year-end"],
+          ["2006-12-25", 6296.66, 1787.37, "year-end"],
+          ["2007-12-31", 6802.42, 2112.45, "year-end"],
+          ["2008-12-29", 5322.96, 2455.2, "year-end"],
+          ["2009-12-28", 6779.54, 2819.14, "year-end"],
+          ["2010-12-27", 7666, 3205.59, "year-end"],
+          ["2011-12-26", 7861.74, 3615.93, "year-end"],
+          ["2012-12-31", 9054.8, 4056.33, "year-end"],
+          ["2013-12-30", 11256.53, 4519.28, "year-end"],
+          ["2014-12-29", 13124.52, 5039.51, "year-end"],
+          ["2015-11-02", 14402.11, 5583.74, "full recovery"],
+          ["2015-12-28", 14125.77, 5635.52, "year-end"],
+          ["2016-12-26", 14904.85, 6290.15, "year-end"],
+          ["2017-12-25", 18900.57, 6999.1, "year-end"],
+          ["2018-12-31", 18948.17, 7845.7, "year-end"],
+          ["2019-12-30", 25299.38, 8799.02, "year-end"],
+          ["2020-12-28", 35679.75, 9879.78, "year-end"],
+          ["2021-12-27", 44812.89, 11247.56, "year-end"],
+          ["2022-12-26", 31817.53, 12909.39, "year-end"],
+          ["2023-12-25", 46089.46, 14673.97, "year-end"],
+          ["2024-12-30", 56506.41, 16578.14, "year-end"],
+          ["2025-07-14", 60137.89, 18312.39, "latest"]
+        ]
+      }
+    };
+
+    const pledgeStrategySelect = document.querySelector('#pledge-strategy');
+    const pledgeRate = document.querySelector('#pledge-rate');
+    const loanRate = document.querySelector('#loan-rate');
+    const pledgeRateValue = document.querySelector('#pledge-rate-value');
+    const loanRateValue = document.querySelector('#loan-rate-value');
+    const minRatioValue = document.querySelector('#min-ratio');
+    const recoveryDateValue = document.querySelector('#recovery-date');
+    const latestAssetsValue = document.querySelector('#latest-assets');
+    const latestNetValue = document.querySelector('#latest-net');
+    const pledgeSource = document.querySelector('#pledge-source');
+    const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const seriesVisibility = {
+      assets: true,
+      debt: true,
+      net: true,
+      maintenance160: true,
+      maintenance130: true
+    };
+
+    function toPoint(row) {
+      return {
+        date: row[0],
+        time: new Date(`${row[0]}T00:00:00`).getTime(),
+        assets: row[1],
+        rawDebt: row[2],
+        event: row[3]
+      };
+    }
+
+    function buildPledgePath(strategy, drawRate, interestRate) {
+      const points = strategy.points.map(toPoint);
+      const useRawDebt = Math.abs(drawRate - strategy.baseRate) < 0.00001
+        && Math.abs(interestRate - strategy.baseInterest) < 0.00001;
+      let projectedDebt = points[0].assets * drawRate;
+
+      return points.map((point, index) => {
+        if (index > 0) {
+          const previous = points[index - 1];
+          const yearsElapsed = (point.time - previous.time) / (365.25 * 24 * 60 * 60 * 1000);
+          projectedDebt *= Math.exp(interestRate * Math.max(0, yearsElapsed));
+          if (point.event === 'year-end' || point.event === 'latest') {
+            projectedDebt += points[0].assets * drawRate;
+          }
+        }
+
+        const debt = useRawDebt ? point.rawDebt : projectedDebt;
+        return {
+          ...point,
+          debt,
+          net: point.assets - debt,
+          ratio: point.assets / Math.max(debt, 1),
+          maintenance160: debt * 1.6,
+          maintenance130: debt * 1.3
+        };
+      });
+    }
+
+    function drawLine(ctx, points, getX, getY, color, width, dash = []) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        const x = getX(point, index);
+        const y = getY(point);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPledgeStress() {
+      const canvas = document.querySelector('#pledge-chart');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const strategy = pledgeStrategies[pledgeStrategySelect.value];
+      const drawRate = Number(pledgeRate.value) / 100;
+      const interestRate = Number(loanRate.value) / 100;
+      const points = buildPledgePath(strategy, drawRate, interestRate);
+      const margin = { left: 56, right: 28, top: 38, bottom: 44 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const values = points.flatMap((point) => [point.assets, point.debt, Math.max(point.net, 0), point.maintenance160]);
+      const maxY = Math.max(...values) * 1.08;
+      const minY = Math.min(0, ...points.map((point) => point.net)) * 1.05;
+      const firstTime = points[0].time;
+      const lastTime = points[points.length - 1].time;
+
+      pledgeRateValue.textContent = Number(pledgeRate.value).toFixed(1);
+      loanRateValue.textContent = Number(loanRate.value).toFixed(1);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = '15px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#202124';
+      ctx.fillText(strategy.label, margin.left, 24);
+
+      const getX = (point) => margin.left + ((point.time - firstTime) / (lastTime - firstTime)) * plotWidth;
+      const getY = (value) => margin.top + (1 - ((value - minY) / (maxY - minY))) * plotHeight;
+
+      for (let i = 0; i < 7; i += 1) {
+        const ratio = i / 6;
+        const value = maxY - ratio * (maxY - minY);
+        const y = margin.top + ratio * plotHeight;
+        ctx.strokeStyle = 'rgba(32, 33, 36, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+        ctx.fillStyle = '#72706c';
+        ctx.font = '12px "Outfit", sans-serif';
+        ctx.fillText(`$${money.format(value)}`, 6, y + 4);
+      }
+
+      const xTicks = ['2000-03-20', '2008-12-29', '2015-11-02', '2025-07-14'];
+      xTicks.forEach((date) => {
+        const point = points.find((item) => item.date === date);
+        if (!point) return;
+        const x = getX(point);
+        ctx.strokeStyle = 'rgba(32, 33, 36, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(x, margin.top);
+        ctx.lineTo(x, height - margin.bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#72706c';
+        ctx.font = '12px "Outfit", sans-serif';
+        ctx.fillText(date.slice(0, 4), x - 14, height - 18);
+      });
+
+      if (seriesVisibility.maintenance160) drawLine(ctx, points, getX, (point) => getY(point.maintenance160), '#ad865c', 2, [8, 6]);
+      if (seriesVisibility.maintenance130) drawLine(ctx, points, getX, (point) => getY(point.maintenance130), '#202124', 1.8, [3, 6]);
+      if (seriesVisibility.debt) drawLine(ctx, points, getX, (point) => getY(point.debt), '#ad5147', 2.6);
+      if (seriesVisibility.net) drawLine(ctx, points, getX, (point) => getY(point.net), '#486f9c', 2.6);
+      if (seriesVisibility.assets) drawLine(ctx, points, getX, (point) => getY(point.assets), '#3f7c68', 3.4);
+
+      const minPoint = points.reduce((lowest, point) => point.ratio < lowest.ratio ? point : lowest, points[0]);
+      const latestPoint = points[points.length - 1];
+      const minX = getX(minPoint);
+      const minYPoint = getY(minPoint.assets);
+
+      if (seriesVisibility.assets) {
+        ctx.fillStyle = '#ad865c';
+        ctx.beginPath();
+        ctx.arc(minX, minYPoint, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#202124';
+        ctx.font = '13px "Noto Sans TC", sans-serif';
+        ctx.fillText(`最低維持率 ${Math.round(minPoint.ratio * 100)}%`, Math.min(minX + 10, width - 150), Math.max(minYPoint - 10, 18));
+      }
+
+      minRatioValue.textContent = `${Math.round(minPoint.ratio * 100)}%`;
+      recoveryDateValue.textContent = strategy.recovery;
+      latestAssetsValue.textContent = `$${money.format(latestPoint.assets)} / $${money.format(latestPoint.debt)}`;
+      latestNetValue.textContent = `$${money.format(latestPoint.net)}`;
+      const sourceName = strategy.source.split('/').pop();
+      pledgeSource.textContent = `來源：${sourceName}；欄位：Q total assets、R liabilities(-)、S maintenance ratio。`;
+    }
+
+    [pledgeStrategySelect, pledgeRate, loanRate].forEach((input) => {
+      if (!input) return;
+      input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', drawPledgeStress);
+    });
+
+    document.querySelectorAll('[data-series]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.series;
+        seriesVisibility[key] = !seriesVisibility[key];
+        button.classList.toggle('active', seriesVisibility[key]);
+        button.setAttribute('aria-pressed', String(seriesVisibility[key]));
+        drawPledgeStress();
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (slides[currentIndex].querySelector('#pledge-chart')) {
+        drawPledgeStress();
+      }
+    });
+
+    window.addEventListener('hashchange', () => showSlide(readHashSlideIndex(), false));
+    showSlide(readHashSlideIndex(), false);
+  </script>
+</body>
+</html>

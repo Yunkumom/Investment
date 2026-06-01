@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投資策略研習 | HTML 簡報</title>
+  <meta name="description" content="以物理建模、退休金制度與互動模擬重新設計的投資策略教師研習 HTML 簡報。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f4ed;
+      --ink: #202124;
+      --muted: #72706c;
+      --line: #ded7cc;
+      --panel: rgba(255, 252, 246, 0.78);
+      --panel-strong: #fffaf1;
+      --gold: #ad865c;
+      --green: #3f7c68;
+      --blue: #486f9c;
+      --red: #ad5147;
+      --violet: #6f618f;
+      --shadow: 0 24px 70px rgba(69, 55, 37, 0.12);
+      --font: 'Outfit', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 16%, rgba(173, 134, 92, 0.18), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(72, 111, 156, 0.12), transparent 26%),
+        linear-gradient(135deg, #fbf8f1 0%, var(--bg) 62%, #eee7db 100%);
+      color: var(--ink);
+      display: grid;
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow: auto;
+      padding: clamp(0.45rem, 1vw, 1rem);
+      place-items: center;
+    }
+
+    .deck {
+      aspect-ratio: 16 / 9;
+      background: rgba(255, 252, 246, 0.22);
+      border: 1px solid rgba(173, 134, 92, 0.12);
+      border-radius: 12px;
+      box-shadow: 0 26px 80px rgba(69, 55, 37, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 0 auto;
+      max-width: none;
+      min-height: 0;
+      min-width: min(100%, 720px);
+      padding: clamp(1.1rem, 2.2vw, 2.35rem);
+      width: min(1600px, calc(100vw - clamp(0.9rem, 2vw, 2rem)));
+    }
+
+    .slides {
+      align-items: stretch;
+      display: grid;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      grid-area: 1 / 1;
+      max-height: 100%;
+      overflow: auto;
+      padding: 0.15rem 0.35rem 0.5rem 0.15rem;
+      opacity: 0;
+      pointer-events: none;
+      scrollbar-gutter: stable both-edges;
+      overscroll-behavior: contain;
+      transform: translateY(16px);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      visibility: hidden;
+    }
+
+    .slide::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+
+    .slide::-webkit-scrollbar-track {
+      background: rgba(222, 215, 204, 0.36);
+      border-radius: 999px;
+    }
+
+    .slide::-webkit-scrollbar-thumb {
+      background: rgba(173, 134, 92, 0.52);
+      border-radius: 999px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .slide.compact .slide-header {
+      margin-bottom: 1.2rem;
+    }
+
+    .slide.compact h1 {
+      font-size: clamp(1.85rem, 3.25vw, 2.65rem);
+      max-width: 1180px;
+    }
+
+    .slide.compact .panel {
+      padding: 1.15rem;
+    }
+
+    .slide.compact p {
+      font-size: 0.96rem;
+      line-height: 1.58;
+    }
+
+    .slide.compact .slider-group {
+      gap: 0.48rem;
+      margin-top: 0.45rem;
+    }
+
+    .slide.compact .metric-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .slide.compact .metric {
+      min-height: 78px;
+      padding: 0.52rem;
+    }
+
+    .slide.compact .metric-label {
+      font-size: 0.62rem;
+    }
+
+    .slide.compact .metric-value {
+      font-size: 0.86rem;
+    }
+
+    .slide-header {
+      margin-bottom: 2.4rem;
+    }
+
+    .slide-number {
+      color: var(--gold);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.15rem);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.22;
+      max-width: 1050px;
+    }
+
+    h2,
+    h3 {
+      letter-spacing: 0;
+    }
+
+    p {
+      color: var(--ink);
+      font-size: 1.06rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    strong {
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.wide {
+      grid-template-columns: 1fr 1.35fr;
+    }
+
+    .panel,
+    .mini-card {
+      background: var(--panel);
+      border: 1px solid rgba(173, 134, 92, 0.2);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 1.65rem;
+    }
+
+    .mini-card {
+      border-radius: 8px;
+      min-height: 160px;
+      padding: 1.25rem;
+    }
+
+    .panel-title,
+    .mini-title {
+      align-items: center;
+      color: var(--muted);
+      display: flex;
+      font-size: 0.82rem;
+      font-weight: 700;
+      gap: 0.55rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .panel-title::before,
+    .mini-title::before {
+      background: var(--gold);
+      border-radius: 999px;
+      content: "";
+      height: 7px;
+      width: 7px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      list-style: none;
+    }
+
+    .list li {
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.65;
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .list li::before {
+      color: var(--gold);
+      content: "-";
+      left: 0;
+      position: absolute;
+    }
+
+    .question {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .question h2 {
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      font-weight: 300;
+      line-height: 1.12;
+    }
+
+    .answer {
+      display: none;
+      margin-top: 1.25rem;
+    }
+
+    .answer.visible {
+      display: block;
+    }
+
+    .btn,
+    .text-link {
+      align-items: center;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 600;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0 1rem;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      width: fit-content;
+    }
+
+    .btn {
+      background: rgba(255, 250, 241, 0.72);
+    }
+
+    .btn:hover,
+    .text-link:hover {
+      background: var(--gold);
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      min-height: 38px;
+      padding: 0 0.95rem;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .scale {
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      border-radius: 999px;
+      height: 14px;
+      margin: 1.25rem 0;
+      position: relative;
+    }
+
+    .scale-marker {
+      background: var(--ink);
+      border: 3px solid var(--panel-strong);
+      border-radius: 999px;
+      height: 28px;
+      left: 50%;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+    }
+
+    .slider-group {
+      display: grid;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .control-field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .control-field select {
+      background: rgba(255, 250, 241, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 0.98rem;
+      min-height: 42px;
+      padding: 0 0.75rem;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
+    }
+
+    .source-note {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    .source-note a {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .evidence-figure {
+      background: rgba(255, 250, 241, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-top: 1rem;
+      overflow: hidden;
+    }
+
+    .evidence-figure img {
+      display: block;
+      max-height: 270px;
+      object-fit: contain;
+      width: 100%;
+    }
+
+    .evidence-figure figcaption {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .risk-evidence-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1.05fr 0.95fr;
+      margin-top: 1rem;
+    }
+
+    .risk-evidence-grid .evidence-figure {
+      margin-top: 0;
+    }
+
+    .risk-evidence-grid .evidence-figure img {
+      max-height: 235px;
+    }
+
+    .slide.compact .risk-evidence-grid {
+      gap: 0.75rem;
+    }
+
+    .slide.compact .risk-evidence-grid .evidence-figure img {
+      max-height: 205px;
+    }
+
+    .slide.compact .chart-caption,
+    .slide.compact .evidence-figure figcaption {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .slide.compact .divergence-card svg {
+      height: 215px;
+    }
+
+    .divergence-card {
+      background: rgba(255, 250, 241, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .divergence-card svg {
+      display: block;
+      height: auto;
+      width: 100%;
+    }
+
+    .chart-caption {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .slide.compact .source-note {
+      font-size: 0.76rem;
+      line-height: 1.35;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      word-break: break-word;
+    }
+
+    .metric-grid {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 1rem;
+    }
+
+    .metric {
+      background: rgba(255, 250, 241, 0.74);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 68px;
+      padding: 0.65rem;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.85rem;
+    }
+
+    .legend-item {
+      align-items: center;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      font-family: var(--font);
+      font-size: 0.86rem;
+      gap: 0.38rem;
+      opacity: 0.45;
+      padding: 0;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .legend-item.active {
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    .legend-item:hover {
+      color: var(--ink);
+      opacity: 0.82;
+    }
+
+    .legend-dot {
+      border-radius: 999px;
+      height: 10px;
+      width: 10px;
+    }
+
+    .definition-grid {
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0.55rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 0.9rem;
+      padding-top: 0.8rem;
+    }
+
+    .definition-item {
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .definition-item strong {
+      color: var(--ink);
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 0.18rem;
+    }
+
+    canvas {
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,250,241,0.55));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: block;
+      height: 250px;
+      width: 100%;
+    }
+
+    .flow {
+      align-items: center;
+      display: grid;
+      gap: 0.8rem;
+      grid-template-columns: 1fr 0.25fr 1fr 0.25fr 1fr;
+      margin-top: 1rem;
+    }
+
+    .flow-node {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 112px;
+      padding: 1rem;
+    }
+
+    .flow-arrow {
+      color: var(--gold);
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .big-line {
+      color: var(--ink);
+      font-size: clamp(2rem, 4.6vw, 4rem);
+      font-weight: 300;
+      line-height: 1.2;
+    }
+
+    .closing {
+      align-items: center;
+      display: grid;
+      min-height: 430px;
+      text-align: center;
+    }
+
+    .closing p {
+      margin: 1.5rem auto 0;
+      max-width: 780px;
+    }
+
+    .slide-footer {
+      align-items: center;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 1rem;
+      flex: 0 0 auto;
+      grid-template-columns: 1fr auto 1fr;
+      margin-top: clamp(0.75rem, 1.4vw, 1.3rem);
+      padding-top: clamp(0.55rem, 1vw, 0.95rem);
+      width: 100%;
+    }
+
+    .footer-info {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+    }
+
+    .progress {
+      align-items: center;
+      display: flex;
+      gap: 0.42rem;
+      justify-content: center;
+    }
+
+    .dot {
+      background: transparent;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      cursor: pointer;
+      height: 8px;
+      opacity: 0.45;
+      padding: 0;
+      transition: width 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      width: 8px;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      opacity: 1;
+      width: 26px;
+    }
+
+    .slide-nav {
+      display: flex;
+      gap: 1.1rem;
+      justify-content: flex-end;
+    }
+
+    .nav-btn {
+      background: none;
+      border: 0;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      opacity: 0.82;
+    }
+
+    .nav-btn:hover {
+      color: var(--gold);
+    }
+
+    .nav-btn[disabled] {
+      cursor: not-allowed;
+      opacity: 0.25;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        align-items: start;
+        justify-items: start;
+        padding: 0.75rem;
+      }
+
+      .deck {
+        min-width: 760px;
+        width: 760px;
+      }
+
+      .grid.two,
+      .grid.three,
+      .grid.wide,
+      .risk-evidence-grid,
+      .metric-grid,
+      .definition-grid,
+      .flow,
+      .slide-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+
+      .question {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .slide-nav {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+        <main class="slides" aria-live="polite">
+      <section class="slide active" data-title="法律與教學聲明">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 01 / 19</div>
+          <h1>法律與教學聲明<br><span style="font-size:0.55em; color:var(--muted)">Legal & Teaching Statement</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">投顧紅線先講清楚 | Legal Boundaries First</h2>
+            <ul class="list">
+              <li>本研習是學術研究、教學方法與模型思考分享。<br><span style="font-size:0.9em; color:var(--muted)">This workshop shares academic research, teaching methods, and model thinking.</span></li>
+              <li>不推薦個股、不預測買賣點、不收取投資諮詢對價。<br><span style="font-size:0.9em; color:var(--muted)">No stock recommendations, no timing predictions, and no investment consulting fees.</span></li>
+              <li>所有歷史數據與模擬，只作為模型校準、壓力測試與課堂探究範例。<br><span style="font-size:0.9em; color:var(--muted)">All historical data and simulations serve only as examples for model calibration, stress testing, and classroom inquiry.</span></li>
+            </ul>
+            <p class="source-note">
+              官方法規來源 | Official Legal Sources:
+              <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0400121" target="_blank" rel="noopener">全國法規資料庫全文 | Full Text</a>、
+              <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=4&pcode=G0400121" target="_blank" rel="noopener">第 4 條 | Art. 4</a>、
+              <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?flno=107&pcode=G0400121" target="_blank" rel="noopener">第 107 條 | Art. 107</a>
+            </p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">課程定位 | Course Positioning</h2>
+            <ul class="list">
+              <li>重點不是「買什麼」，而是「如何建模」。<br><span style="font-size:0.9em; color:var(--muted)">The focus is not "what to buy," but "how to build models."</span></li>
+              <li>從 Excel、Python 到 AI，示範高中探究與實作可以如何碰觸真實世界問題。<br><span style="font-size:0.9em; color:var(--muted)">Demonstrating how high school inquiry can address real-world issues using Excel, Python, and AI.</span></li>
+              <li>把理財教育放回科學素養：假設、資料、模型、邊界與風險。<br><span style="font-size:0.9em; color:var(--muted)">Putting financial education back into scientific literacy: assumptions, data, models, boundaries, and risks.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投顧邊界案例">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 02 / 19</div>
+          <h1>實務案例：收費講投資，界線在哪裡？<br><span style="font-size:0.55em; color:var(--muted)">Case Study: Charging for Investment Talks, Where is the Boundary?</span></h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">案例情境 | Case Scenario</h2>
+            <p>有人舉辦收費投資講座，分享長年投資經驗、過去股市發展、產業股票技術理論與一般性投資訊息。<br><span style="font-size:0.92em; color:var(--muted)">An individual hosts paid investment talks, sharing long-term experience, historical market trends, technical theories, and general market info.</span></p>
+            <p style="margin-top: 0.8rem;">問題不是「能不能談投資」，而是內容是否已經滑向個別有價證券的價值分析、投資判斷或推介建議。<br><span style="font-size:0.92em; color:var(--muted)">The core issue is whether the content slides into value analysis, investment judgment, or specific security recommendations.</span></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">判斷關鍵 | Key Judgments</h2>
+            <ul class="list">
+              <li><strong>可作為教學邊界</strong>：大盤趨勢、產業背景、歷史資料、技術理論與模型方法。<br><span style="font-size:0.88em; color:var(--muted)">**Allowed Boundaries**: Overall market trends, industry analysis, historical data, technical theories, and models.</span></li>
+              <li><strong>必須避開</strong>：個別股票價值分析、買賣點預測、推介建議，或實質導向特定標的的判斷。<br><span style="font-size:0.88em; color:var(--muted)">**Must Avoid**: Individual security value analysis, timing predictions, buy/sell tips, or steering towards specific assets.</span></li>
+              <li><strong>本研習定位</strong>：只講模型、制度、歷史壓力測試與風險，不提供投資諮詢。<br><span style="font-size:0.88em; color:var(--muted)">**Our Stance**: Focuses solely on models, systems, historical stress testing, and risks. No advisory services.</span></li>
+            </ul>
+            <p class="source-note">
+              案例來源 | Case Source:
+              <a href="https://www.cflaw.com.tw/news/details.php?id=49422&group_id=2332" target="_blank" rel="noopener">進豐聯合法律事務所法律教室</a>；
+              核心法理 | Core Law:
+              <a href="https://cons.judicial.gov.tw/docdata.aspx?fid=100&id=310815" target="_blank" rel="noopener">司法院釋字第 634 號</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="定義投資與投機">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 03 / 19</div>
+          <h1>什麼是投資？與投機的差異<br><span style="font-size:0.55em; color:var(--muted)">What is Investment? Speculation vs. Investment</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">投機 | Speculation</h2>
+            <p style="margin-bottom: 0.8rem;">透過預測短期價格波動來獲利。<br><span style="font-size:0.92em; color:var(--muted)">Seeking profits by predicting short-term price fluctuations.</span></p>
+            <ul class="list">
+              <li><strong>特徵</strong>：高風險、高報酬、短期導向、重視情緒。<br><span style="font-size:0.9em; color:var(--muted)">**Features**: High risk, high return, short-term oriented, sentiment-driven.</span></li>
+              <li><strong>常見範例</strong>：當沖、短線交易、炒作熱門題材股。<br><span style="font-size:0.9em; color:var(--muted)">**Examples**: Day trading, swing trading, chasing hot thematic hype.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">投資 | Investment</h2>
+            <p style="margin-bottom: 0.8rem;">將資金投入具有生產力的資產，分享長期成長成果。<br><span style="font-size:0.92em; color:var(--muted)">Deploying capital into productive assets to participate in long-term growth.</span></p>
+            <ul class="list">
+              <li><strong>特徵</strong>：長期持有、風險相對低、資產積累、分享企業盈餘。<br><span style="font-size:0.9em; color:var(--muted)">**Features**: Long-term hold, relatively lower risk, asset accumulation, business growth sharing.</span></li>
+              <li><strong>常見範例</strong>：股票、指數化 ETF、房地產、債券。<br><span style="font-size:0.9em; color:var(--muted)">**Examples**: Broader stocks, index ETFs, real estate, bonds.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="財務自由的真諦">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 04 / 19</div>
+          <h1>財務自由的真諦與計算<br><span style="font-size:0.55em; color:var(--muted)">Financial Independence: Definition & Calculation</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">定義財務自由 | Defining Independence</h2>
+            <ul class="list">
+              <li>財務自由不代表擁有無限金錢，而是：<strong>被動收入 ≥ 生活支出</strong>。<br><span style="font-size:0.9em; color:var(--muted)">Independence is not "unlimited wealth," but rather: **Passive Income &ge; Cost of Living**.</span></li>
+              <li>即使今天不工作，仍然能維持想要的生活品質，擺脫工作的束縛。<br><span style="font-size:0.9em; color:var(--muted)">Maintaining your desired lifestyle without being forced to work.</span></li>
+              <li><strong>生活成本門檻 (Baseline)</strong>：如果個人基本開支降低（如住家裡），財務自由的門檻就會隨之下降。<br><span style="font-size:0.9em; color:var(--muted)">If your baseline expenses are lower, the required asset threshold drops correspondingly.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">如何計算？ | How to Calculate?</h2>
+            <p style="margin-bottom: 0.6rem;"><strong>所需資產 = 年支出 ÷ 安全提領率</strong><br><span style="font-size:0.9em; color:var(--muted)">Required Capital = Annual Expenses &divide; Safe Withdrawal Rate</span></p>
+            <ul class="list">
+              <li>假設每月支出為 4 萬元，一年花費約 50 萬元。<br><span style="font-size:0.9em; color:var(--muted)">Suppose monthly cost of living is 40k, representing about 500k annually.</span></li>
+              <li>假設安全提領率為 2%（提領保守，但能讓資產累積速度大幅加快）。<br><span style="font-size:0.9em; color:var(--muted)">Assuming a 2% withdrawal rate (conservative, but asset compounding is much faster).</span></li>
+              <li><strong>試算結果</strong>：$500,000 / 0.02 = <strong>2,500 萬元</strong>。<br><span style="font-size:0.9em; color:var(--muted)">**Result**: 25 Million NTD in assets required to cover annual costs.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="市場與金融結構">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 05 / 19</div>
+          <h1>金融與市場結構：初級與次級市場<br><span style="font-size:0.55em; color:var(--muted)">Market Structure: Primary vs. Secondary Markets</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">初級市場 | Primary Market</h2>
+            <p style="margin-bottom: 0.6rem;">企業首次向社會募集資金。 | Companies raising capital for the first time.</p>
+            <ul class="list">
+              <li><strong>資金流向</strong>：投資人 $ightarrow$ 公司。 | **Flow**: Investors &rarr; Company.</li>
+              <li><strong>實體用途</strong>：公司獲得資金進行技術研發、擴廠與僱員。<br><span style="font-size:0.9em; color:var(--muted)">Company obtains funds directly to innovate, expand plants, and hire staff.</span></li>
+              <li><strong>代表範例</strong>：IPO（首次公開發行）、新債券發行。<br><span style="font-size:0.9em; color:var(--muted)">IPOs (Initial Public Offerings) and new bond issuances.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">次級市場 | Secondary Market</h2>
+            <p style="margin-bottom: 0.6rem;">已發行的證券在投資人之間進行交易。 | Already issued securities traded between investors.</p>
+            <ul class="list">
+              <li><strong>資金流向</strong>：投資人 $\leftrightarrow$ 投資人。公司本身不直接拿錢。<br><span style="font-size:0.9em; color:var(--muted)">**Flow**: Investor &harr; Investor. The company does not receive funds directly.</span></li>
+              <li><strong>交易場所</strong>：證券交易所、納斯達克（NASDAQ）。<br><span style="font-size:0.9em; color:var(--muted)">Stock exchanges, NASDAQ.</span></li>
+              <li><strong>流動性核心 (Liquidity)</strong>：如果股票買了就永遠不能賣，就沒人想買新股。因此，<strong>次級市場提供流動性，進而支撐了初級市場。</strong><br><span style="font-size:0.9em; color:var(--muted)">Without a liquid exit, no one would invest in new issues. Secondary supports primary.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="貨幣與法幣信用">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 06 / 19</div>
+          <h1>貨幣的本質與法幣信用<br><span style="font-size:0.55em; color:var(--muted)">The Nature of Currency & Fiat Credit</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">貨幣是借據與金本位局限 | Currency as IOU & Gold Limits</h2>
+            <ul class="list">
+              <li><strong>貨幣是張借據 (IOU)</strong>：社會共識認可的欠條，政府擔任中心化記帳中心。<br><span style="font-size:0.9em; color:var(--muted)">Currency is essentially a socially accepted IOU, with the government serving as ledger keeper.</span></li>
+              <li>金本位將貨幣與黃金鎖定，限制了政府應對危機的政策彈性。英國於1931年、美國於1971年脫離金本位。<br><span style="font-size:0.9em; color:var(--muted)">Gold standard constrained monetary supply. UK exited in 1931, US in 1971.</span></li>
+              <li><strong>金本位的盲點</strong>：在突發風暴中（如2020），若政府不能印鈔融資，具潛力但運氣差、處於高初始成本期的企業會成片破產。<br><span style="font-size:0.9em; color:var(--muted)">Flaws: In crises, printing money/loans saves promising firms from failing due to bad luck.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">法幣信用與現代擔保 | Fiat Currency & Backing</h2>
+            <ul class="list">
+              <li><strong>法幣（Fiat）擔保</strong>：法幣無內在實體價值，其背後是<strong>國家整體資產</strong>（土地、天然資源、能源）與<strong>未來的總生產能力 (GDP)</strong>。<br><span style="font-size:0.9em; color:var(--muted)">Fiat has no intrinsic value; it is backed by a nation's total assets (land, energy) and GDP.</span></li>
+              <li>政府透過稅收與法治強制使用（如台灣法規限制拒收新台幣）。<br><span style="font-size:0.9em; color:var(--muted)">Enforced by law and taxation (e.g., merchant acceptance rules).</span></li>
+              <li>只要實體生產力持續成長，合理的貨幣增發在現代貨幣理論下能支持生生不息的文明繁榮。<br><span style="font-size:0.9em; color:var(--muted)">With growing GDP, managed currency expansion supports sustainable prosperity.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="去中心化與挖礦">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 07 / 19</div>
+          <h1>去中心化與挖礦的代價<br><span style="font-size:0.55em; color:var(--muted)">Decentralization & the Cost of Mining</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">加密帳本與挖礦 | Crypto Ledger & Mining</h2>
+            <ul class="list">
+              <li>加密貨幣（如比特幣）本質上是去中心化分佈式帳本。<br><span style="font-size:0.9em; color:var(--muted)">Cryptocurrencies are decentralized distributed ledgers.</span></li>
+              <li><strong>記帳與挖礦 (Mining)</strong>：依靠全世界的計算機進行複雜運算來驗證並記錄交易，獲勝者贏得新發行代幣作獎勵。<br><span style="font-size:0.9em; color:var(--muted)">Miners compete in computation to record transactions and earn tokens.</span></li>
+              <li><strong>高昂的能耗代價</strong>：因為缺乏中心化的信任實體，為了防範作惡、達成共識，全球記帳網路消耗了極大電力。<br><span style="font-size:0.9em; color:var(--muted)">Consensus across distributed nodes requires massive electricity.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">去中心化可行嗎？ | Feasibility of Decentralization</h2>
+            <ul class="list">
+              <li>去中心化宣稱擺脫國家監控，卻帶來極高的交易安全、駭客、監管與投機風險。<br><span style="font-size:0.9em; color:var(--muted)">Decentralization avoids state control but adds extreme transaction and speculative risks.</span></li>
+              <li><strong>演化視角</strong>：純去中心化缺乏實體資產與生產力支撐。在長期演化中，其高能耗與高摩擦成本使其極難成為長期的主流信用擔保。<br><span style="font-size:0.9em; color:var(--muted)">Without underlying GDP or asset backing, its high energy cost is hard to sustain.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="為什麼是這堂課">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 08 / 19</div>
+          <h1>為什麼是這堂課<br><span style="font-size:0.55em; color:var(--muted)">Why This Course?</span></h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">故事入口 | Narrative</h2>
+            <p>這不是一堂從金融術語開始的課，而是一段從單一個股、指數化投資、Excel 模型，到物理思維重新整理的故事。<br><span style="font-size:0.9em; color:var(--muted)">This isn't a vocabulary lesson; it's a personal journey from stock picking to physics-based modeling.</span></p>
+            <p style="margin-top: 0.8rem;">盧老師與學生探究活動的對話，是將深奧的模型轉化為課堂語言的契機。<br><span style="font-size:0.9em; color:var(--muted)">Conversations with teachers and student project feedback triggered this classroom-friendly framework.</span></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">時間軸 | Timeline</h2>
+            <ul class="list">
+              <li><strong>2013 前</strong>：投資主要由家庭協助，先有市場參與的背景經驗。<br><span style="font-size:0.88em; color:var(--muted)">Pre-2013: Family-guided investment, building initial exposure.</span></li>
+              <li><strong>2013-2019</strong>：開始主動用自己資金學投資，以台灣龍頭股與價值股為主。<br><span style="font-size:0.88em; color:var(--muted)">2013-2019: Self-directed investing college sophomore onwards, buying single blue chips.</span></li>
+              <li><strong>2019</strong>：接觸指數化投資，開始用 Excel 思考單一公司衰退風險。<br><span style="font-size:0.88em; color:var(--muted)">2019: Index investing shift, modeling single-company decline risks.</span></li>
+              <li><strong>2022 後</strong>：建出完整槓桿質押模型，將學生探究結論與報酬指標侷限轉成教學入口。<br><span style="font-size:0.88em; color:var(--muted)">2022-Present: Full stock-pledge model build, resolving index statistics limitations.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投資最大風險是什麼">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 09 / 19</div>
+          <h1>投資最大風險是什麼？<br><span style="font-size:0.55em; color:var(--muted)">What is the Greatest Risk in Investment?</span></h1>
+        </div>
+        <div class="panel">
+          <div class="question">
+            <h2>先不要談報酬。<br>投資最慘會多慘？<br><span style="font-size:0.45em; color:var(--muted)">Forget returns for a moment. What is the worst-case scenario?</span></h2>
+            <button class="btn" type="button" data-reveal="risk-answer">請老師先回答，再揭示 | Survey then Reveal</button>
+          </div>
+          <div class="answer" id="risk-answer">
+            <div class="grid two">
+              <div class="mini-card">
+                <h3 class="mini-title">看得見的慘 | Visible Loss</h3>
+                <p>市場大跌、資產縮水、賬面虧損，讓人恐慌到低點斬倉離場。<br><span style="font-size:0.9em; color:var(--muted)">Market crashes, shrinking account balances, leading to panic selling at the bottom.</span></p>
+              </div>
+              <div class="mini-card">
+                <h3 class="mini-title">更深的慘 | The Deeper Danger</h3>
+                <p>真正危險不是波動本身，而是被強迫出局；或是太保守、投太少，到了人生後段才發現自己資產不足。<br><span style="font-size:0.9em; color:var(--muted)">The real trap: forced exit mid-way, or underinvesting and ending up with inadequate capital in old age.</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide compact" data-title="兩種風險">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 10 / 19</div>
+          <h1>投資風險不是一種，而是兩種<br><span style="font-size:0.55em; color:var(--muted)">Two Risks: Liquidity vs. Underinvestment</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">Liquidity Risk</h2>
+            <p><strong>流動性風險</strong>是你在最低點被迫賣出。不是你想不想長期投資，而是生活、債務或槓桿把你推出場外。<br><span style="font-size:0.9em; color:var(--muted)">Forced liquidation at the bottom. Debt or leverage pushes you out.</span></p>
+            <div class="scale"><span class="scale-marker" style="left: 18%"></span></div>
+            <p>物理對照：觸碰吸收壁，系統進入不可逆的出局狀態。<br><span style="font-size:0.86em; color:var(--muted)">Physics analogy: Hitting an absorption barrier (irreversible death state).</span></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">Underinvestment Risk</h2>
+            <p><strong>投資不足風險</strong>是你太少參與成長。到退休、高齡或工作機會下降時，才發現時間已經不夠。<br><span style="font-size:0.9em; color:var(--muted)">Participating too little. Insufficient wealth at retirement due to low exposure.</span></p>
+            <div class="scale"><span class="scale-marker" style="left: 82%"></span></div>
+            <p>物理對照：碰撞截面太小，長期成長紅利幾乎撞不到你。<br><span style="font-size:0.86em; color:var(--muted)">Physics analogy: Too small a collision cross-section, missing growth benefits.</span></p>
+          </div>
+        </div>
+        <div class="risk-evidence-grid">
+          <figure class="evidence-figure">
+            <img src="raw_data/03_展示用模型與素材/投影片圖表/dotComBubble_NDX.png" alt="TradingView screenshot showing Nasdaq 100 index around the dot-com bubble.">
+            <figcaption>Liquidity Risk：2000 到 2015 的 NDX 歷史衝擊。如果在低點被迫被迫平倉，波動就會變成真實的出局。<br><span style="font-size:0.95em; color:var(--muted)">NDX 2000-2015 drawdown. Liquidation at the lows converts paper volatility to absolute failure.</span></figcaption>
+          </figure>
+          <div class="divergence-card" aria-label="投資不足風險分岔圖">
+            <svg viewBox="0 0 720 300" role="img" aria-labelledby="underinvestment-title underinvestment-desc">
+              <title id="underinvestment-title">1985 到 2025 不同曝險比例的 40 年資產分岔圖</title>
+              <desc id="underinvestment-desc">比較 100% QQQ、70/30 QQQ BOXX、60/40 QQQ BOXX 與 100% BOXX 從 1985 年開始的總資產路徑，終點標出 2025 年最新值。</desc>
+              <rect width="720" height="300" fill="#fffaf1"></rect>
+              <text x="34" y="28" fill="#202124" font-size="15" font-weight="700">Underinvestment Risk：40 年後，曝險不足會拉開人生終點</text>
+              <g stroke="rgba(32,33,36,0.13)" stroke-width="1">
+                <line x1="48" y1="242" x2="568" y2="242"></line>
+                <line x1="48" y1="149.2" x2="568" y2="149.2"></line>
+                <line x1="48" y1="56.4" x2="568" y2="56.4"></line>
+                <line x1="234.3" y1="32" x2="234.3" y2="242"></line>
+                <line x1="430.3" y1="32" x2="430.3" y2="242"></line>
+                <line x1="561.1" y1="32" x2="561.1" y2="242"></line>
+              </g>
+              <g fill="#72706c" font-size="10">
+                <text x="16" y="246">$0</text>
+                <text x="5" y="153">$1M</text>
+                <text x="5" y="60">$2M</text>
+                <text x="34" y="263">1985</text>
+                <text x="221" y="263">2000</text>
+                <text x="418" y="263">2015</text>
+                <text x="548" y="263">2025</text>
+              </g>
+              <path d="M48.0,241.1 L51.3,240.9 L64.3,240.8 L77.3,240.7 L90.3,240.5 L103.4,240.1 L116.6,240.3 L129.7,239.2 L142.7,239.0 L155.7,238.6 L168.7,238.6 L181.8,237.1 L195.0,234.8 L208.1,233.5 L221.1,226.5 L234.1,210.7 L247.1,222.3 L260.4,227.9 L273.4,233.3 L286.5,229.7 L299.5,228.3 L312.5,228.1 L325.5,227.2 L338.8,225.4 L351.8,231.3 L364.9,226.3 L377.9,223.3 L390.9,222.8 L404.2,219.0 L417.2,212.2 L430.2,206.3 L443.3,203.3 L456.3,201.0 L469.3,188.1 L482.6,187.9 L495.6,167.9 L508.6,133.4 L521.7,104.4 L534.7,149.8 L547.7,100.2 L561.0,62.2 L568.0,47.6" fill="none" stroke="#3f7c68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,240.9 L64.3,240.9 L77.3,240.8 L90.3,240.7 L103.4,240.4 L116.6,240.5 L129.7,239.8 L142.7,239.6 L155.7,239.5 L168.7,239.4 L181.8,238.6 L195.0,237.5 L208.1,236.8 L221.1,233.8 L234.1,227.8 L247.1,231.4 L260.4,233.4 L273.4,235.6 L286.5,233.7 L299.5,233.0 L312.5,232.8 L325.5,232.3 L338.8,231.4 L351.8,234.0 L364.9,231.2 L377.9,229.7 L390.9,229.3 L404.2,227.5 L417.2,224.3 L430.2,221.8 L443.3,220.4 L456.3,219.3 L469.3,214.1 L482.6,213.7 L495.6,206.2 L508.6,194.1 L521.7,184.8 L534.7,197.5 L547.7,180.3 L561.0,168.2 L568.0,163.6" fill="none" stroke="#486f9c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,241.0 L64.3,240.9 L77.3,240.8 L90.3,240.7 L103.4,240.5 L116.6,240.6 L129.7,240.0 L142.7,239.9 L155.7,239.7 L168.7,239.6 L181.8,239.0 L195.0,238.1 L208.1,237.6 L221.1,235.4 L234.1,231.4 L247.1,233.6 L260.4,234.9 L273.4,236.5 L286.5,235.0 L299.5,234.5 L312.5,234.3 L325.5,233.9 L338.8,233.2 L351.8,235.0 L364.9,232.9 L377.9,231.8 L390.9,231.5 L404.2,230.1 L417.2,227.9 L430.2,226.0 L443.3,225.0 L456.3,224.2 L469.3,220.6 L482.6,220.3 L495.6,215.3 L508.6,207.5 L521.7,201.6 L534.7,209.1 L547.7,198.0 L561.0,190.5 L568.0,187.6" fill="none" stroke="#ad865c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M48.0,241.1 L51.3,241.1 L64.3,241.0 L77.3,241.0 L90.3,241.0 L103.4,240.9 L116.6,240.9 L129.7,240.9 L142.7,240.8 L155.7,240.8 L168.7,240.8 L181.8,240.7 L195.0,240.7 L208.1,240.7 L221.1,240.6 L234.1,240.6 L247.1,240.5 L260.4,240.5 L273.4,240.5 L286.5,240.4 L299.5,240.4 L312.5,240.3 L325.5,240.3 L338.8,240.2 L351.8,240.2 L364.9,240.1 L377.9,240.0 L390.9,240.0 L404.2,239.9 L417.2,239.9 L430.2,239.8 L443.3,239.7 L456.3,239.7 L469.3,239.6 L482.6,239.5 L495.6,239.4 L508.6,239.4 L521.7,239.3 L534.7,239.2 L547.7,239.1 L561.0,239.0 L568.0,239.0" fill="none" stroke="#72706c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              <g stroke="rgba(32,33,36,0.35)" stroke-width="1">
+                <line x1="568" y1="47.6" x2="584" y2="42"></line>
+                <line x1="568" y1="163.6" x2="584" y2="152"></line>
+                <line x1="568" y1="187.6" x2="584" y2="184"></line>
+                <line x1="568" y1="239.0" x2="584" y2="228"></line>
+              </g>
+              <g font-size="11" font-weight="700">
+                <text x="588" y="45" fill="#3f7c68">100% QQQ $2.10M</text>
+                <text x="588" y="155" fill="#486f9c">70/30 $0.84M</text>
+                <text x="588" y="187" fill="#ad865c">60/40 $0.59M</text>
+                <text x="588" y="231" fill="#72706c">BOXX $32.5k</text>
+              </g>
+              <g font-size="10" fill="#72706c">
+                <text x="48" y="286">資料：Since Inception Annual Full Rebalancing；1985-09-30 起始 $10k，2025-07-14 最新值。</text>
+              </g>
+            </svg>
+            <div class="chart-caption">Underinvestment Risk：40 年下來，差距不只是百分比，而是人生終點的資產層級。這裡用 100% QQQ、70/30、60/40 與 100% BOXX 對照，每條線右側標示 2025 最新總資產。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="風險平衡">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 11 / 19</div>
+          <h1>科學理財是在兩種風險之間找平衡<br><span style="font-size:0.55em; color:var(--muted)">Scientific Finance: Balancing the Two Risks</span></h1>
+        </div>
+        <div class="panel">
+          <div class="tab-row" role="tablist" aria-label="風險情境">
+            <button class="tab active" type="button" data-tab="safe">完全不投資 | Zero Investment</button>
+            <button class="tab" type="button" data-tab="leveraged">過度槓桿 | Over-leveraged</button>
+            <button class="tab" type="button" data-tab="balanced">長期待在場上 | Stay in the Game</button>
+          </div>
+          <div class="tab-content active" id="safe">
+            <p>看似安全，但退休時可能資產嚴重不足。你避開了市場波動，卻也放棄了參與人類文明成長的碰撞截面。<br><span style="font-size:0.95em; color:var(--muted)">Seems safe, but leads to capital shortage in old age. You dodge volatility but forfeit exposure to growth.</span></p>
+          </div>
+          <div class="tab-content" id="leveraged">
+            <p>看似能加速資產累積，但一次極端事件就可能觸發強制平倉。你無形中把破產的吸收壁拉到了自己腳邊。<br><span style="font-size:0.95em; color:var(--muted)">Appears fast, but one extreme event triggers liquidation. You drag the bankruptcy barrier to your feet.</span></p>
+          </div>
+          <div class="tab-content" id="balanced">
+            <p>保留充足流動性，同時持續性曝險。真正的理財目標不是每天贏大盤，而是讓自己有資格承接時間帶來的巨大複利紅利。<br><span style="font-size:0.95em; color:var(--muted)">Maintain liquidity while maintaining strategic exposure. The goal is survival to compound capital over time.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="工具與學習法">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 12 / 19</div>
+          <h1>送老師的研究工具與間隔學習法<br><span style="font-size:0.55em; color:var(--muted)">Research Tools & Spaced Learning Methods</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">AI 研究工具與 YTBLP | AI Research Tool & YTBLP</h2>
+            <p style="margin-bottom: 0.8rem;">示範如何使用 AI 工具快速整理長影片、文獻、複雜政策規定與歷史學術爭議。<br><span style="font-size:0.9em; color:var(--muted)">Demonstrating AI workflows to synthesize videos, academic papers, and policy debates.</span></p>
+            <p>這是一份方法論的禮物：不只給老師現成簡報，更是分享一套能夠自行論證、驗證並建立教學模型的研究工作流。<br><span style="font-size:0.9em; color:var(--muted)">A methodological gift: sharing research tools so teachers can verify and model ideas themselves.</span></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">螺旋式教育與間隔學習 | Spaced Learning Theory</h2>
+            <ul class="list">
+              <li><strong>螺旋式教育 (Spiral Curriculum)</strong> 與 <strong>間隔重複 (Spaced Repetition)</strong> 指出，記憶與學習難題需要在不同時間點間隔複習。<br><span style="font-size:0.88em; color:var(--muted)">Spiral teaching and spacing concepts: hard topics require spaced reviews over time.</span></li>
+              <li>針對困難學科，建議在不同時間點間隔複習至少 5 次，並結合<strong>主動回想 (Active Recall)</strong>，這比連續盲目複習有用得多。<br><span style="font-size:0.88em; color:var(--muted)">Review at least 5 times at intervals with Active Recall, rather than consecutive cramming.</span></li>
+              <li><strong>本簡報實踐</strong>：在演講結束前，我們將採用此科學方法進行最後一次核心概念複習！<br><span style="font-size:0.88em; color:var(--muted)">Program practice: We will do our final concept review at the end using this exact method!</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide compact" data-title="質押壓力測試">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 13 / 19</div>
+          <h1>質押借貸壓力測試：資產成長與負債滾動要一起看<br><span style="font-size:0.55em; color:var(--muted)">Stock Pledge Stress Test: Assets & Liabilities Compounding Concurrently</span></h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">互動參數 | Interactive Sliders</h2>
+            <div class="slider-group">
+              <div class="control-field">
+                <label for="pledge-strategy">Raw data 策略 | Dataset Strategy</label>
+                <select id="pledge-strategy">
+                  <option value="703_AFR">703 AFR：QQQ 70 / BOXX 30</option>
+                  <option value="604_AFR">604 AFR：QQQ 60 / BOXX 40</option>
+                  <option value="001_AFR">001 AFR：BOXX 100</option>
+                  <option value="703_APR">703 APR：部分再平衡 | Partial Rebal</option>
+                </select>
+              </div>
+              <label for="pledge-rate">每年質押提領率 | Annual Pledge Rate: <strong><span id="pledge-rate-value">2.0</span>%</strong></label>
+              <input id="pledge-rate" type="range" min="1" max="4" step="0.25" value="2">
+              <label for="loan-rate">質押借款利率 | Loan Interest Rate: <strong><span id="loan-rate-value">6.0</span>%</strong></label>
+              <input id="loan-rate" type="range" min="3" max="10" step="0.5" value="6">
+            </div>
+            <p style="margin-top: 0.60rem; font-size:0.92rem;">CR 模擬的是 <strong>Stock pledge</strong>：資產抵押取現；負債按利息滾動，維持率若破 130% 即出局。<br><span style="font-size:0.86em; color:var(--muted)">CR models **Stock Pledge**: borrowing cash against equity. Balance rolls up with interest. Hitting 130% means liquidation.</span></p>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="metric-label">最低維持率 | Min Ratio</div>
+                <div class="metric-value" id="min-ratio">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">首次完全復原 | Recovery Date</div>
+                <div class="metric-value" id="recovery-date">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">最新資產/負債 | Assets/Debt</div>
+                <div class="metric-value" id="latest-assets">--</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">最新淨值 | Latest Net Worth</div>
+                <div class="metric-value" id="latest-net">--</div>
+              </div>
+            </div>
+            <p class="source-note" id="pledge-source" style="font-size:0.82rem;">資料來源：raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/...</p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">資產、負債與維持率門檻 | Chart</h2>
+            <canvas id="pledge-chart" width="720" height="320"></canvas>
+            <div class="chart-legend">
+              <button class="legend-item active" type="button" data-series="assets" aria-pressed="true"><span class="legend-dot" style="background:#3f7c68"></span>總資產 | Assets</button>
+              <button class="legend-item active" type="button" data-series="debt" aria-pressed="true"><span class="legend-dot" style="background:#ad5147"></span>負債 | Debt</button>
+              <button class="legend-item active" type="button" data-series="net" aria-pressed="true"><span class="legend-dot" style="background:#486f9c"></span>淨值 | Net Worth</button>
+              <button class="legend-item active" type="button" data-series="maintenance160" aria-pressed="true"><span class="legend-dot" style="background:#ad865c"></span>160% 門檻線</button>
+              <button class="legend-item active" type="button" data-series="maintenance130" aria-pressed="true"><span class="legend-dot" style="background:#202124"></span>130% 處分線</button>
+            </div>
+            <div class="definition-grid" aria-label="圖表定義">
+              <div class="definition-item"><strong>總資產</strong>抵押池市值，未扣除借款。</div>
+              <div class="definition-item"><strong>負債</strong>質押取現本金加累積利息。</div>
+              <div class="definition-item"><strong>淨值</strong>總資產減負債後的權益。</div>
+              <div class="definition-item"><strong>維持率線</strong>負債 × 1.6 / 1.3 的資產門檻。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="制度脈絡">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 14 / 19</div>
+          <h1>退休金制度：模型背後有制度選擇<br><span style="font-size:0.55em; color:var(--muted)">Pension Systems: Policy Context Behind Models</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">台灣 112 年新制教師退休金 | Taiwan Teacher Pension Reform</h2>
+            <p>退休制度設計決定了「我們能否在不觸碰流動性風險的情況下長期留在市場」。合理的自主投資提撥制度與投資教育，是防範人生後段出局的保護傘。<br><span style="font-size:0.95em; color:var(--muted)">The framework determines whether teachers can stay invested. Sound choices protect against late-stage poverty.</span></p>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">美國 401(k) 的歷史爭議與修正 | US 401(k) Lessons</h2>
+            <p>美國 401(k) 並非一開始就設計完美。它經歷了參與率低迷、加入門檻、預設基金選項與自動加入機制（Auto-enrollment）等數十年的制度博弈與修法歷程。<br><span style="font-size:0.95em; color:var(--muted)">US 401(k) evolved over decades. Adjusting default options and auto-enrollment fixed early low-participation issues.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="蒙地卡羅的缺陷">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 15 / 19</div>
+          <h1>蒙地卡羅有用，但它也會誤導<br><span style="font-size:0.55em; color:var(--muted)">Monte Carlo: Useful but Potentially Misleading</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="mini-card">
+            <h2 class="mini-title">過度樂觀 | Overly Optimistic</h2>
+            <p>如果僅隨機抽取平均報酬率，沒有把 2000 年或 2008 年這種真實歷史長週期回撤考慮進去，模型算出來的成功率只會是童話。<br><span style="font-size:0.9em; color:var(--muted)">Random walks based on simple averages ignore long historical drag periods, creating overly optimistic models.</span></p>
+          </div>
+          <div class="mini-card">
+            <h2 class="mini-title">過度悲觀 | Overly Pessimistic</h2>
+            <p>若在隨機模擬中僅盯著極端跌幅，卻忽略了資產復原期與負債的安全距離，可能讓人因害怕波動而不敢開始投資。<br><span style="font-size:0.9em; color:var(--muted)">Staring only at extreme paths without considering asset recovery leads to fear and inaction.</span></p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:1.25rem">
+          <p><strong>理科思維的建模順序</strong>：我們必須把蒙地卡羅放在「第二層」。首先以歷史最極端的真實壓力測試（如2000高點開局）校準底線，再去用隨機路徑衡量不確定性。<br><span style="font-size:0.95em; color:var(--muted)">**Our Modeling Priority**: History-based stress testing comes first to set limits, random walks come second to address uncertainties.</span></p>
+        </div>
+      </section>
+
+      <section class="slide" data-title="2000 到 2015">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 16 / 19</div>
+          <h1>壓力測試：如果買在 2000 年高點<br><span style="font-size:0.55em; color:var(--muted)">Stress Testing: Buying at the 2000 Market Peak</span></h1>
+        </div>
+        <div class="grid wide">
+          <div class="panel">
+            <h2 class="panel-title">為什麼選擇這個時段 | Why This Period?</h2>
+            <p>2000 年高點到 2015 年是歷史上極具破壞力的長週期衝擊，它構成了第一層模型底線。我們避開抽象的數值爭辯，直接測試真實數據：在最差的開局下，策略能否存活？<br><span style="font-size:0.92em; color:var(--muted)">2000-2015 was a severe market crash. Sticking to raw data from this era proves if a strategy survives the worst.</span></p>
+            <a href="model_lab.html" class="text-link" target="_blank" rel="noopener" style="margin-top:0.8rem;">打開模型實驗室 | Open Model Lab</a>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">兩個核心存活判準 | Two Survival Criteria</h2>
+            <ul class="list">
+              <li><strong>流動性存活 (Liquidity)</strong>：維持率是否始終守在 160% 以上的安全邊際，並遠離 130% 強制處分線。<br><span style="font-size:0.88em; color:var(--muted)">Did the maintenance ratio stay above 160% and avoid the 130% margin call barrier?</span></li>
+              <li><strong>避免投資不足 (Underinvestment)</strong>：策略終點的累積倍數是否足以完全覆蓋人生中長期的支出需求？<br><span style="font-size:0.88em; color:var(--muted)">Was the long-term ending wealth multiplier sufficient to fund lifecycle costs?</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="雙模擬">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 17 / 19</div>
+          <h1>同一份資料，要做兩種模擬<br><span style="font-size:0.55em; color:var(--muted)">Same Data, Two Different Simulations</span></h1>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h2 class="panel-title">流動性模擬 | Liquidity Simulation</h2>
+            <ul class="list">
+              <li>以「質押負債」提取生活費，取代傳統的「直接割肉賣出資產」。<br><span style="font-size:0.88em; color:var(--muted)">Borrowing against assets for expenses instead of forced asset selling.</span></li>
+              <li>觀察大跌時，總資產、負債與維持率的動態交織。<br><span style="font-size:0.88em; color:var(--muted)">Monitoring the co-evolution of assets, debts, and margin ratios during crashes.</span></li>
+              <li>對應遍歷性吸收壁：維持率若跌破處分線即為死亡狀態，非帳面波動。<br><span style="font-size:0.88em; color:var(--muted)">Mapping the barrier: breaching the limit means permanent exit, not mere volatility.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel-title">投資不足模擬 | Underinvestment Simulation</h2>
+            <ul class="list">
+              <li>對照 703、604、001 等策略在經歷 15 年壓力期後的長期累積倍數。<br><span style="font-size:0.88em; color:var(--muted)">Comparing ending multipliers of 703, 604, and 001 strategies after the 15-year stress.</span></li>
+              <li>觀察過度保守時，負債仍會被通膨長大，資產卻徹底掉隊、無法支撐需求。<br><span style="font-size:0.88em; color:var(--muted)">Overly conservative strategies fall behind because inflation expands debts while assets lag.</span></li>
+              <li>對應碰撞截面：安全不代表無風險，曝險面積過小會失去分享文明成果的截面。<br><span style="font-size:0.88em; color:var(--muted)">Zero exposure equals zero cross-section for participating in future growth.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="投資的本質">
+        <div class="slide-header">
+          <div class="slide-number">SLIDE 18 / 19</div>
+          <h1>投資的本質與言靈的力量<br><span style="font-size:0.55em; color:var(--muted)">The Nature of Investment & the Power of Words (Kotodama)</span></h1>
+        </div>
+        <div class="panel">
+          <p>短期價格波動看似布朗運動，但長期並非毫無方向，而是<strong>帶有向上漂移項的隨機過程</strong>。這並非憑空而來，而是來自生產力進步與人類對文明持續成長的信念。<br><span style="font-size:0.95em; color:var(--muted)">Short-term is a random walk, but long-term is a random process with upward drift, driven by human productivity growth.</span></p>
+          <div class="grid two" style="margin-top: 1.1rem;">
+            <div class="mini-card" style="min-height:auto;">
+              <h3 class="mini-title">言靈的力量 | The Power of Kotodama</h3>
+              <p>日本文化相信「言靈」（ことだま），說出的話具有力量。拒絕自稱「玩股票」或「隨便玩玩」。學生常因面子以「玩玩」掩飾失敗，卻在潛意識中流於消極與不尊重。投資是嚴肅的資本實踐。<br><span style="font-size:0.9em; color:var(--muted)">Spoken words have power. Stop calling it "playing the market." Masking failure as "just fun" invites passivity. Invest seriously.</span></p>
+            </div>
+            <div class="mini-card" style="min-height:auto;">
+              <h3 class="mini-title">真正的目的 | The True Goal</h3>
+              <p>理財不只是為了享樂或賺錢，更是將資金交給高效率企業，推動技術與創新，支持人類無限成長。相信人類會衝出大氣、突破天際、甚至統治宇宙。<br><span style="font-size:0.9em; color:var(--muted)">Capital facilitates growth. Delivering energy to efficient entities drives technology, supporting humanity's journey to the stars.</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="薪火相傳">
+        <div class="closing">
+          <div>
+            <div class="slide-number">SLIDE 19 / 19</div>
+            <h1 class="big-line">薪火相傳，生生不息<br><span style="font-size:0.5em; color:var(--muted)">Passing the Torch, Everlasting Growth</span></h1>
+            <p style="font-size:1.2rem; line-height:1.8;">投資不是賭明天的漲跌，而是用資本參與人類文明的長期成長，這是一份對未來永恆的信任。<br><span style="font-size:0.85em; color:var(--muted)">Investing is not betting on tomorrow; it is participating in civilizational growth—a permanent trust in the future.</span></p>
+            <p style="font-size:1.2rem; line-height:1.8; margin-top:0.8rem;">教育亦是如此：不只傳授金錢，更是將模型、方法，與相信未來的勇氣，代代薪火相傳，生生不息。<br><span style="font-size:0.85em; color:var(--muted)">Education follows the same path: passing down models, scientific methods, and the courage to face tomorrow.</span></p>
+          </div>
+        </div>
+      </section></main>
+
+    <footer class="slide-footer">
+      <div class="footer-info">投資策略研習 - 物理建模、退休金與人類成長</div>
+      <div class="progress" aria-label="簡報頁面選擇"></div>
+      <div class="slide-nav">
+        <button class="nav-btn" type="button" id="prev-slide" disabled>上一頁</button>
+        <button class="nav-btn" type="button" id="next-slide">下一頁</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progress = document.querySelector('.progress');
+    const prevButton = document.querySelector('#prev-slide');
+    const nextButton = document.querySelector('#next-slide');
+    let currentIndex = 0;
+
+    slides.forEach((_, index) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `前往第 ${index + 1} 頁`);
+      dot.addEventListener('click', () => showSlide(index));
+      progress.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll('.dot'));
+
+    function showSlide(index, shouldSyncHash = true) {
+      currentIndex = Math.max(0, Math.min(index, slides.length - 1));
+
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle('active', slideIndex === currentIndex);
+      });
+
+      dots.forEach((dot, dotIndex) => {
+        dot.classList.toggle('active', dotIndex === currentIndex);
+      });
+
+      prevButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex === slides.length - 1;
+      document.title = `${slides[currentIndex].dataset.title} | 投資策略研習`;
+
+      if (shouldSyncHash) {
+        const nextHash = currentIndex === 0 ? '' : `#${currentIndex + 1}`;
+        history.replaceState(null, '', `${location.pathname}${nextHash}`);
+      }
+
+      if (slides[currentIndex].querySelector('#pledge-chart')) {
+        drawPledgeStress();
+      }
+    }
+
+    function readHashSlideIndex() {
+      const hashIndex = Number.parseInt(window.location.hash.replace('#', ''), 10);
+      return Number.isInteger(hashIndex) && hashIndex >= 1 ? hashIndex - 1 : 0;
+    }
+
+    prevButton.addEventListener('click', () => showSlide(currentIndex - 1));
+    nextButton.addEventListener('click', () => showSlide(currentIndex + 1));
+
+    document.addEventListener('keydown', (event) => {
+      const tagName = event.target.tagName.toLowerCase();
+      if (tagName === 'input' || tagName === 'button') return;
+
+      if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
+        event.preventDefault();
+        showSlide(currentIndex + 1);
+      }
+
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        showSlide(currentIndex - 1);
+      }
+    });
+
+    document.querySelectorAll('[data-reveal]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.getElementById(button.dataset.reveal).classList.toggle('visible');
+      });
+    });
+
+    document.querySelectorAll('.tab').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        button.closest('.panel').querySelectorAll('.tab').forEach((tab) => tab.classList.remove('active'));
+        button.closest('.panel').querySelectorAll('.tab-content').forEach((content) => content.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    const pledgeStrategies = {
+      "703_AFR": {
+        label: "703 AFR：QQQ 70 / BOXX 30",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/703AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 6562.87, 409.45, "year-end"],
+          ["2001-12-31", 5315.2, 635.27, "year-end"],
+          ["2002-12-30", 3933.89, 874.55, "year-end"],
+          ["2003-12-29", 5122.27, 1128.63, "year-end"],
+          ["2004-12-27", 5554.35, 1398.42, "year-end"],
+          ["2005-12-26", 5662.09, 1684.89, "year-end"],
+          ["2006-12-25", 5982.15, 1989.08, "year-end"],
+          ["2007-12-31", 6529.51, 2314.52, "year-end"],
+          ["2008-12-29", 4959.24, 2657.64, "year-end"],
+          ["2009-12-28", 6642.81, 3021.98, "year-end"],
+          ["2010-12-27", 7596.31, 3408.85, "year-end"],
+          ["2011-12-26", 7808.46, 3819.64, "year-end"],
+          ["2012-12-31", 8951.92, 4260.52, "year-end"],
+          ["2013-12-30", 10905.24, 4723.97, "year-end"],
+          ["2014-12-29", 12495.1, 5216.08, "year-end"],
+          ["2015-11-02", 13576.28, 5487.74, "full recovery"],
+          ["2015-12-28", 13358.17, 5738.63, "year-end"],
+          ["2016-12-26", 14028.76, 6293.49, "year-end"],
+          ["2017-12-25", 17249.89, 6882.65, "year-end"],
+          ["2018-12-31", 17457.72, 7516.69, "year-end"],
+          ["2019-12-30", 22126.58, 8181.5, "year-end"],
+          ["2020-12-28", 29537.11, 8887.41, "year-end"],
+          ["2021-12-27", 35308.39, 9636.98, "year-end"],
+          ["2022-12-26", 27477.96, 10432.9, "year-end"],
+          ["2023-12-25", 38074.48, 11278.03, "year-end"],
+          ["2024-12-30", 45552.17, 12189.25, "year-end"],
+          ["2025-07-14", 48372.01, 12789.49, "latest"]
+        ]
+      },
+      "604_AFR": {
+        label: "604 AFR：QQQ 60 / BOXX 40",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/604AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 7086.74, 409.45, "year-end"],
+          ["2001-12-31", 5962.91, 635.27, "year-end"],
+          ["2002-12-30", 4660.21, 874.55, "year-end"],
+          ["2003-12-29", 5886.86, 1128.63, "year-end"],
+          ["2004-12-27", 6337.72, 1398.42, "year-end"],
+          ["2005-12-26", 6470.26, 1684.89, "year-end"],
+          ["2006-12-25", 6811.48, 1989.08, "year-end"],
+          ["2007-12-31", 7375.45, 2314.52, "year-end"],
+          ["2008-12-29", 5886.74, 2657.64, "year-end"],
+          ["2009-12-28", 7624.91, 3021.98, "year-end"],
+          ["2010-12-27", 8595.71, 3408.85, "year-end"],
+          ["2011-12-26", 8838.31, 3819.64, "year-end"],
+          ["2012-12-31", 9986.3, 4260.52, "year-end"],
+          ["2013-12-30", 11896.84, 4723.97, "year-end"],
+          ["2014-12-29", 13434.48, 5216.08, "year-end"],
+          ["2015-11-02", 14479.48, 5487.74, "full recovery"],
+          ["2015-12-28", 14287.44, 5738.63, "year-end"],
+          ["2016-12-26", 14963.45, 6293.49, "year-end"],
+          ["2017-12-25", 17972.5, 6882.65, "year-end"],
+          ["2018-12-31", 18236.63, 7516.69, "year-end"],
+          ["2019-12-30", 22495.22, 8181.5, "year-end"],
+          ["2020-12-28", 29049.34, 8887.41, "year-end"],
+          ["2021-12-27", 34038.96, 9636.98, "year-end"],
+          ["2022-12-26", 27714.35, 10432.9, "year-end"],
+          ["2023-12-25", 36994, 11278.03, "year-end"],
+          ["2024-12-30", 43383.2, 12189.25, "year-end"],
+          ["2025-07-14", 45784.55, 12789.49, "latest"]
+        ]
+      },
+      "001_AFR": {
+        label: "001 AFR：BOXX 100",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/1Full_Rebalancing/post-2000/Annual_allocation/001AFR_2000_CR_v3.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 10229.98, 409.45, "year-end"],
+          ["2001-12-31", 10542.87, 635.27, "year-end"],
+          ["2002-12-30", 10859.16, 874.55, "year-end"],
+          ["2003-12-29", 11184.93, 1128.63, "year-end"],
+          ["2004-12-27", 11520.48, 1398.42, "year-end"],
+          ["2005-12-26", 11866.09, 1684.89, "year-end"],
+          ["2006-12-25", 12222.08, 1989.08, "year-end"],
+          ["2007-12-31", 12595.9, 2314.52, "year-end"],
+          ["2008-12-29", 12973.77, 2657.64, "year-end"],
+          ["2009-12-28", 13362.99, 3021.98, "year-end"],
+          ["2010-12-27", 13763.88, 3408.85, "year-end"],
+          ["2011-12-26", 14176.79, 3819.64, "year-end"],
+          ["2012-12-31", 14610.4, 4260.52, "year-end"],
+          ["2013-12-30", 15048.71, 4723.97, "year-end"],
+          ["2014-12-29", 15500.17, 5216.08, "year-end"],
+          ["2015-11-02", 15892.74, 5487.74, "full recovery"],
+          ["2015-12-28", 15965.18, 5738.63, "year-end"],
+          ["2016-12-26", 16444.13, 6293.49, "year-end"],
+          ["2017-12-25", 16937.46, 6882.65, "year-end"],
+          ["2018-12-31", 17455.5, 7516.69, "year-end"],
+          ["2019-12-30", 17979.17, 8181.5, "year-end"],
+          ["2020-12-28", 18518.54, 8887.41, "year-end"],
+          ["2021-12-27", 19074.1, 9636.98, "year-end"],
+          ["2022-12-26", 19646.32, 10432.9, "year-end"],
+          ["2023-12-25", 20235.71, 11278.03, "year-end"],
+          ["2024-12-30", 20854.63, 12189.25, "year-end"],
+          ["2025-07-14", 21189.22, 12789.49, "latest"]
+        ]
+      },
+      "703_APR": {
+        label: "703 APR：部分再平衡",
+        source: "raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/2Partial_Rebalancing/post-2000/Annual_allocation每年提撥/703_APR_2000_CR_v4.xlsx",
+        baseRate: 0.02,
+        baseInterest: 0.06,
+        recovery: "2015-11-02",
+        points: [
+          ["2000-03-20", 10000, 200, "start"],
+          ["2000-12-25", 6562.87, 209.45, "year-end"],
+          ["2001-12-31", 5534.85, 435.02, "year-end"],
+          ["2002-12-30", 4472.64, 674.05, "year-end"],
+          ["2003-12-29", 5465.85, 927.85, "year-end"],
+          ["2004-12-27", 5870.2, 1197.35, "year-end"],
+          ["2005-12-26", 6000.36, 1483.51, "year-end"],
+          ["2006-12-25", 6296.66, 1787.37, "year-end"],
+          ["2007-12-31", 6802.42, 2112.45, "year-end"],
+          ["2008-12-29", 5322.96, 2455.2, "year-end"],
+          ["2009-12-28", 6779.54, 2819.14, "year-end"],
+          ["2010-12-27", 7666, 3205.59, "year-end"],
+          ["2011-12-26", 7861.74, 3615.93, "year-end"],
+          ["2012-12-31", 9054.8, 4056.33, "year-end"],
+          ["2013-12-30", 11256.53, 4519.28, "year-end"],
+          ["2014-12-29", 13124.52, 5039.51, "year-end"],
+          ["2015-11-02", 14402.11, 5583.74, "full recovery"],
+          ["2015-12-28", 14125.77, 5635.52, "year-end"],
+          ["2016-12-26", 14904.85, 6290.15, "year-end"],
+          ["2017-12-25", 18900.57, 6999.1, "year-end"],
+          ["2018-12-31", 18948.17, 7845.7, "year-end"],
+          ["2019-12-30", 25299.38, 8799.02, "year-end"],
+          ["2020-12-28", 35679.75, 9879.78, "year-end"],
+          ["2021-12-27", 44812.89, 11247.56, "year-end"],
+          ["2022-12-26", 31817.53, 12909.39, "year-end"],
+          ["2023-12-25", 46089.46, 14673.97, "year-end"],
+          ["2024-12-30", 56506.41, 16578.14, "year-end"],
+          ["2025-07-14", 60137.89, 18312.39, "latest"]
+        ]
+      }
+    };
+
+    const pledgeStrategySelect = document.querySelector('#pledge-strategy');
+    const pledgeRate = document.querySelector('#pledge-rate');
+    const loanRate = document.querySelector('#loan-rate');
+    const pledgeRateValue = document.querySelector('#pledge-rate-value');
+    const loanRateValue = document.querySelector('#loan-rate-value');
+    const minRatioValue = document.querySelector('#min-ratio');
+    const recoveryDateValue = document.querySelector('#recovery-date');
+    const latestAssetsValue = document.querySelector('#latest-assets');
+    const latestNetValue = document.querySelector('#latest-net');
+    const pledgeSource = document.querySelector('#pledge-source');
+    const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const seriesVisibility = {
+      assets: true,
+      debt: true,
+      net: true,
+      maintenance160: true,
+      maintenance130: true
+    };
+
+    function toPoint(row) {
+      return {
+        date: row[0],
+        time: new Date(`${row[0]}T00:00:00`).getTime(),
+        assets: row[1],
+        rawDebt: row[2],
+        event: row[3]
+      };
+    }
+
+    function buildPledgePath(strategy, drawRate, interestRate) {
+      const points = strategy.points.map(toPoint);
+      const useRawDebt = Math.abs(drawRate - strategy.baseRate) < 0.00001
+        && Math.abs(interestRate - strategy.baseInterest) < 0.00001;
+      let projectedDebt = points[0].assets * drawRate;
+
+      return points.map((point, index) => {
+        if (index > 0) {
+          const previous = points[index - 1];
+          const yearsElapsed = (point.time - previous.time) / (365.25 * 24 * 60 * 60 * 1000);
+          projectedDebt *= Math.exp(interestRate * Math.max(0, yearsElapsed));
+          if (point.event === 'year-end' || point.event === 'latest') {
+            projectedDebt += points[0].assets * drawRate;
+          }
+        }
+
+        const debt = useRawDebt ? point.rawDebt : projectedDebt;
+        return {
+          ...point,
+          debt,
+          net: point.assets - debt,
+          ratio: point.assets / Math.max(debt, 1),
+          maintenance160: debt * 1.6,
+          maintenance130: debt * 1.3
+        };
+      });
+    }
+
+    function drawLine(ctx, points, getX, getY, color, width, dash = []) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        const x = getX(point, index);
+        const y = getY(point);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPledgeStress() {
+      const canvas = document.querySelector('#pledge-chart');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const strategy = pledgeStrategies[pledgeStrategySelect.value];
+      const drawRate = Number(pledgeRate.value) / 100;
+      const interestRate = Number(loanRate.value) / 100;
+      const points = buildPledgePath(strategy, drawRate, interestRate);
+      const margin = { left: 56, right: 28, top: 38, bottom: 44 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const values = points.flatMap((point) => [point.assets, point.debt, Math.max(point.net, 0), point.maintenance160]);
+      const maxY = Math.max(...values) * 1.08;
+      const minY = Math.min(0, ...points.map((point) => point.net)) * 1.05;
+      const firstTime = points[0].time;
+      const lastTime = points[points.length - 1].time;
+
+      pledgeRateValue.textContent = Number(pledgeRate.value).toFixed(1);
+      loanRateValue.textContent = Number(loanRate.value).toFixed(1);
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = '15px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#202124';
+      ctx.fillText(strategy.label, margin.left, 24);
+
+      const getX = (point) => margin.left + ((point.time - firstTime) / (lastTime - firstTime)) * plotWidth;
+      const getY = (value) => margin.top + (1 - ((value - minY) / (maxY - minY))) * plotHeight;
+
+      for (let i = 0; i < 7; i += 1) {
+        const ratio = i / 6;
+        const value = maxY - ratio * (maxY - minY);
+        const y = margin.top + ratio * plotHeight;
+        ctx.strokeStyle = 'rgba(32, 33, 36, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+        ctx.fillStyle = '#72706c';
+        ctx.font = '12px "Outfit", sans-serif';
+        ctx.fillText(`$${money.format(value)}`, 6, y + 4);
+      }
+
+      const xTicks = ['2000-03-20', '2008-12-29', '2015-11-02', '2025-07-14'];
+      xTicks.forEach((date) => {
+        const point = points.find((item) => item.date === date);
+        if (!point) return;
+        const x = getX(point);
+        ctx.strokeStyle = 'rgba(32, 33, 36, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(x, margin.top);
+        ctx.lineTo(x, height - margin.bottom);
+        ctx.stroke();
+        ctx.fillStyle = '#72706c';
+        ctx.font = '12px "Outfit", sans-serif';
+        ctx.fillText(date.slice(0, 4), x - 14, height - 18);
+      });
+
+      if (seriesVisibility.maintenance160) drawLine(ctx, points, getX, (point) => getY(point.maintenance160), '#ad865c', 2, [8, 6]);
+      if (seriesVisibility.maintenance130) drawLine(ctx, points, getX, (point) => getY(point.maintenance130), '#202124', 1.8, [3, 6]);
+      if (seriesVisibility.debt) drawLine(ctx, points, getX, (point) => getY(point.debt), '#ad5147', 2.6);
+      if (seriesVisibility.net) drawLine(ctx, points, getX, (point) => getY(point.net), '#486f9c', 2.6);
+      if (seriesVisibility.assets) drawLine(ctx, points, getX, (point) => getY(point.assets), '#3f7c68', 3.4);
+
+      const minPoint = points.reduce((lowest, point) => point.ratio < lowest.ratio ? point : lowest, points[0]);
+      const latestPoint = points[points.length - 1];
+      const minX = getX(minPoint);
+      const minYPoint = getY(minPoint.assets);
+
+      if (seriesVisibility.assets) {
+        ctx.fillStyle = '#ad865c';
+        ctx.beginPath();
+        ctx.arc(minX, minYPoint, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#202124';
+        ctx.font = '13px "Noto Sans TC", sans-serif';
+        ctx.fillText(`最低維持率 ${Math.round(minPoint.ratio * 100)}%`, Math.min(minX + 10, width - 150), Math.max(minYPoint - 10, 18));
+      }
+
+      minRatioValue.textContent = `${Math.round(minPoint.ratio * 100)}%`;
+      recoveryDateValue.textContent = strategy.recovery;
+      latestAssetsValue.textContent = `$${money.format(latestPoint.assets)} / $${money.format(latestPoint.debt)}`;
+      latestNetValue.textContent = `$${money.format(latestPoint.net)}`;
+      const sourceName = strategy.source.split('/').pop();
+      pledgeSource.textContent = `來源：${sourceName}；欄位：Q total assets、R liabilities(-)、S maintenance ratio。`;
+    }
+
+    [pledgeStrategySelect, pledgeRate, loanRate].forEach((input) => {
+      if (!input) return;
+      input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', drawPledgeStress);
+    });
+
+    document.querySelectorAll('[data-series]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.series;
+        seriesVisibility[key] = !seriesVisibility[key];
+        button.classList.toggle('active', seriesVisibility[key]);
+        button.setAttribute('aria-pressed', String(seriesVisibility[key]));
+        drawPledgeStress();
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (slides[currentIndex].querySelector('#pledge-chart')) {
+        drawPledgeStress();
+      }
+    });
+
+    window.addEventListener('hashchange', () => showSlide(readHashSlideIndex(), false));
+    showSlide(readHashSlideIndex(), false);
+  </script>
+</body>
+</html>

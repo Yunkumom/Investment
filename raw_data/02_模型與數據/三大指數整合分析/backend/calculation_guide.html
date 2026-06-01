@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backtest Backend Calculation Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbf8f1;
+      --ink: #25302b;
+      --muted: #66736d;
+      --line: #d9d0bf;
+      --accent: #2f766d;
+      --accent-2: #9b6235;
+      --panel: #fffdf8;
+      --code: #f0eadf;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Arial, sans-serif;
+      line-height: 1.72;
+    }
+
+    main {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 72px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 34px 0 12px;
+      font-size: 1.45rem;
+      line-height: 1.3;
+      letter-spacing: 0;
+      color: var(--accent);
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+      color: var(--accent-2);
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 860px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    code {
+      background: var(--code);
+      border-radius: 4px;
+      padding: 0.12rem 0.32rem;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 0.94em;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.35rem;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      background: #f4efe5;
+      padding: 12px 14px;
+      margin: 18px 0;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Backtest Backend Calculation Guide</h1>
+      <p class="lead">這份後台文件說明「三大指數整合分析」資料夾的運算邏輯、前台檔案定位，以及未來每次依照使用者建議修改時的工作方式。</p>
+    </header>
+
+    <section>
+      <h2>Folder Contract</h2>
+      <p>前台資料夾只保留兩個正式展示檔案與一個後台資料夾：</p>
+      <div class="grid">
+        <article class="panel">
+          <h3>Frontend HTML</h3>
+          <p><code>../backtest_lab.html</code> 是可直接用瀏覽器開啟的互動式資產配置與股票質押回測實驗室。</p>
+        </article>
+        <article class="panel">
+          <h3>Frontend Data</h3>
+          <p><code>../portfolio_backtest_data_since_1985.csv</code> 是前台 HTML 讀入並嵌入的核心週資料，包含 SPX、SOX、NDX、BOXX proxy 與 QLD proxy。</p>
+        </article>
+        <article class="panel">
+          <h3>Backend</h3>
+          <p><code>backend/</code> 收納 Python 腳本、中間 CSV、來源說明、運算說明與 AI 交接稿。</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Data Pipeline</h2>
+      <ol>
+        <li>讀取 <code>NDX_history_1wk_yahoo_adj_close.csv</code>、<code>SPX_history_1wk_yahoo_adj_close.csv</code>、<code>SOX_history_1wk_yahoo_adj_close.csv</code>。</li>
+        <li>以 NDX 的週日期作為 1985-09-30 起的主日期軸，SPX 與 SOX 若該週尚未有資料則留空。</li>
+        <li>從 Yahoo Finance Chart API 抓取 <code>^IRX</code> 13 週美債殖利率，遇到假日或缺值時往前找最近 7 天內的殖利率。</li>
+        <li>用 <code>^IRX</code> 扣除 0.20% 年經理費後，轉為週複利，合成 <code>BOXX_Proxy_Price</code>。</li>
+        <li>用 NDX 週報酬乘以 2，再扣除融資成本與 0.95% 年經理費，合成 <code>QLD_Proxy_Price</code>。</li>
+        <li>輸出 <code>../portfolio_backtest_data_since_1985.csv</code>，再由 <code>generate_backtest_lab.py</code> 嵌入 HTML。</li>
+      </ol>
+
+      <table>
+        <thead>
+          <tr>
+            <th>欄位</th>
+            <th>意義</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Date</code></td>
+            <td>週資料日期。</td>
+          </tr>
+          <tr>
+            <td><code>SPX_Price</code></td>
+            <td>S&P 500 週 Adj Close，來源為 Yahoo Finance 週資料。</td>
+          </tr>
+          <tr>
+            <td><code>SOX_Price</code></td>
+            <td>SOX 半導體指數週 Adj Close，1994-05-02 才開始有資料。</td>
+          </tr>
+          <tr>
+            <td><code>NDX_Price</code></td>
+            <td>Nasdaq-100 週 Adj Close，1985-09-30 起作為主日期軸。</td>
+          </tr>
+          <tr>
+            <td><code>T_Bill_Yield_Annual_Percent</code></td>
+            <td>Yahoo Finance <code>^IRX</code> 年化殖利率。</td>
+          </tr>
+          <tr>
+            <td><code>BOXX_Proxy_Price</code></td>
+            <td>假設 BOXX 自 1985 年存在時，以短債殖利率扣 0.20% 年費用後累積的價格代理。</td>
+          </tr>
+          <tr>
+            <td><code>QLD_Proxy_Price</code></td>
+            <td>假設 QLD 自 1985 年存在時，以 2x NDX 週報酬扣融資成本與 0.95% 年費用後累積的價格代理。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Script Roles</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>檔案</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>compile_backtest_data.py</code></td>
+            <td>重建核心 CSV。它負責抓 <code>^IRX</code>、合成 BOXX/QLD proxy，並輸出前台用的 <code>portfolio_backtest_data_since_1985.csv</code>。</td>
+          </tr>
+          <tr>
+            <td><code>generate_backtest_lab.py</code></td>
+            <td>讀取核心 CSV，把資料嵌入 HTML template，輸出前台 <code>backtest_lab.html</code>。</td>
+          </tr>
+          <tr>
+            <td><code>market_indices_adj_close_from_sox_start.csv</code></td>
+            <td>中間表。以 SOX 起點 1994-05-02 對齊 NDX/SPX/SOX Adj Close。</td>
+          </tr>
+          <tr>
+            <td><code>market_indices_analysis_from_sox_start.csv</code></td>
+            <td>中間分析表。含三大指數週報酬、Growth of $1 與 Base 100。</td>
+          </tr>
+          <tr>
+            <td><code>market_indices_combined_source.md</code></td>
+            <td>中間表的來源與欄位口徑說明。</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>How To Rebuild</h2>
+      <p>請從專案根目錄執行，讓腳本中的相對路徑能正確找到 <code>raw_data/</code>：</p>
+      <pre><code>python raw_data/02_模型與數據/三大指數整合分析/backend/compile_backtest_data.py
+python raw_data/02_模型與數據/三大指數整合分析/backend/generate_backtest_lab.py</code></pre>
+      <p class="note">第一支腳本需要網路連線抓取 Yahoo Finance <code>^IRX</code>。如果網路失敗，不要手動硬改核心 CSV；先記錄錯誤，再確認是否需要保留舊資料或改用已下載的快取資料。</p>
+    </section>
+
+    <section>
+      <h2>Modification Workflow</h2>
+      <ol>
+        <li>先確認使用者的建議屬於「資料口徑」、「模型公式」、「介面互動」或「文字說明」。</li>
+        <li>若改資料口徑或模型公式，先改 <code>compile_backtest_data.py</code>，重建 CSV，再檢查欄位與前幾列資料。</li>
+        <li>若改前台互動、圖表、滑桿或文案，改 <code>generate_backtest_lab.py</code>，再重建 HTML。</li>
+        <li>若新增或搬移正式檔案，同步更新 <code>../../../README.md</code>、<code>../../../index.html</code> 與專案 <code>admin/changelog.md</code>。</li>
+        <li>保持前台資料夾簡潔：除 <code>backtest_lab.html</code>、<code>portfolio_backtest_data_since_1985.csv</code> 與 <code>backend/</code> 外，不新增臨時檔。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Stock Pledge Withdrawal Rule</h2>
+      <p>股票質押提領採「基準年固定額」規則。回測開始年視為提領基準年，系統先用當年的起始總資產作為基準，再用滑桿設定的提領率計算每年固定借款金額。</p>
+      <p>例如基準資產為 2,500 萬、提領率為 2%，每年生活提領固定為 50 萬。即使隔年資產漲到 5,000 萬，仍只提領 50 萬；若想提高提領額，概念上必須先還掉原本債務，再重新設定新的提領基準年。</p>
+      <p><code>Lump-sum</code> 代表一開始單次質押借款比例，用來測試一次領取或一次借款時，最高可借到多少而不碰到 130% 強制處分線；目前預設值為 2%。質押借款年利率預設為 6%。</p>
+    </section>
+
+    <section>
+      <h2>Design Notes</h2>
+      <p>BOXX 與 QLD 在 1985 年並不存在；本資料用 proxy 的方式問一個教學問題：「如果類似 BOXX 的短債工具和含融資內扣的 2x NDX 工具在 1985 年就存在，長期資產配置會長什麼樣子？」因此前台標示應避免把 proxy 說成真實 ETF 歷史價格。</p>
+      <p>每次修改後，請用瀏覽器打開 <code>../backtest_lab.html</code>，確認圖表能載入、滑桿能互動、股票質押維持率線能隨參數更新。</p>
+    </section>
+  </main>
+</body>
+</html>

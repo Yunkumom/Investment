@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動模型實驗室 | 投資策略研習</title>
+  <meta name="description" content="利用物理學模型（布朗運動、碰撞截面、遍歷性、吸收壁、熱擴散、麥克斯韋妖）重新定義並解釋投資策略中的核心觀念：隨機性、曝險、場上生存、風險與法律邊界。">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #1e2326;          /* 護眼森黑 */
+      --card-bg: rgba(43, 51, 57, 0.75); /* 卡片背景 */
+      --card-border: rgba(255, 255, 255, 0.05);
+      --card-hover-border: rgba(255, 255, 255, 0.12);
+      
+      --accent-cyan: #7fbbb3;       /* 柔和青綠 */
+      --accent-blue: #7fbbb3;       /* 柔和藍 */
+      --accent-purple: #d39bb6;     /* 柔和紫 */
+      --accent-red: #e67e80;        /* 柔和紅 */
+      --accent-green: #a7c080;      /* 柔和綠 */
+      --accent-gold: #dbbc7f;       /* 柔和金 */
+      
+      --text-primary: #d3c6aa;      /* 暖乳白 */
+      --text-secondary: #9da9a0;    /* 灰綠 */
+      --text-muted: #707b75;        /* 靜音灰 */
+      
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+      --font-sans: 'Outfit', 'Noto Sans TC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Ambient Glow Backgrounds */
+    body::before, body::after {
+      content: "";
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(150px);
+      opacity: 0.15;
+    }
+
+    body::before {
+      background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
+      top: -100px;
+      left: -100px;
+    }
+
+    body::after {
+      background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+      bottom: -100px;
+      right: -100px;
+    }
+
+    /* --- Typography --- */
+    h1, h2, h3, h4 {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* --- Layout Structure --- */
+    header {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 1.5rem;
+      z-index: 10;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    header h1 span {
+      background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      max-width: 800px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2rem;
+      z-index: 10;
+      position: relative;
+      flex-grow: 1;
+    }
+
+    /* --- Sidebar & Navigation --- */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .term-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: left;
+    }
+
+    .term-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--card-hover-border);
+      box-shadow: 0 12px 40px 0 rgba(0, 242, 254, 0.08);
+    }
+
+    .term-card.active {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 20px 0 rgba(79, 172, 254, 0.2);
+    }
+
+    .term-card .index-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+
+    .term-card.active .index-badge {
+      color: var(--accent-cyan);
+    }
+
+    .term-card h3 {
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .term-card h3 svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.5;
+      transition: all 0.3s ease;
+      color: var(--text-muted);
+    }
+
+    .term-card.active h3 svg {
+      opacity: 1;
+      color: var(--accent-cyan);
+      transform: translateX(4px);
+    }
+
+    .term-card .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    /* --- Main Display Content Area --- */
+    .content-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      min-height: 550px;
+    }
+
+    /* Card Details Panel */
+    .details-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 2.25rem;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .details-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1.25rem;
+    }
+
+    .details-header h2 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .details-header .physics-subtitle {
+      font-size: 1rem;
+      color: var(--accent-blue);
+      font-weight: 500;
+    }
+
+    .detail-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .detail-section h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .detail-section h4 svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-cyan);
+    }
+
+    .teaching-box {
+      background: rgba(79, 172, 254, 0.06);
+      border-left: 3px solid var(--accent-blue);
+      padding: 1.25rem;
+      border-radius: 4px 12px 12px 4px;
+      font-style: italic;
+    }
+
+    .teaching-box p {
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    /* Simulation Panel */
+    .sim-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      position: relative;
+    }
+
+    .sim-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      flex-grow: 1;
+      aspect-ratio: 4 / 3;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .slider-header span.val {
+      font-family: monospace;
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      transition: background 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      flex-grow: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    button.primary-btn {
+      background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-cyan) 100%);
+      border: none;
+      color: #0b0f19;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);
+    }
+
+    button.primary-btn:hover {
+      opacity: 0.9;
+      box-shadow: 0 4px 20px rgba(0, 242, 254, 0.4);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 10;
+      position: relative;
+    }
+
+    /* --- Responsive Adjustments --- */
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .content-area {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+      .term-card {
+        flex-shrink: 0;
+        width: 280px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 1.5rem 1rem 1rem;
+      }
+      header h1 {
+        font-size: 1.6rem;
+      }
+      main {
+        padding: 0 1rem 2rem;
+      }
+      .sidebar {
+        flex-direction: column;
+        overflow-x: visible;
+      }
+      .term-card {
+        width: 100%;
+      }
+      .details-panel {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>互動 <span>模型實驗室</span></h1>
+    <p>透過統計物理學的眼光，我們能更理性、科學地理解投資。點選左側術語以查看詳細對照與教學指引，並可在右側面板中與動態模型進行互動模擬。</p>
+  </header>
+
+  <!-- Main Layout -->
+  <main>
+    <!-- Sidebar Navigation -->
+    <section class="sidebar" aria-label="術語選單">
+      <!-- Card 1 -->
+      <button class="term-card active" id="btn-luck" onclick="switchTerm('luck')">
+        <span class="index-badge">01. Stochastic Walk</span>
+        <h3>運氣與隨機性
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </h3>
+        <span class="subtitle">物理學對照：布朗運動 (Brownian Motion)</span>
+      </button>
+
+      <!-- Card 2 -->
+      <button class="term-card" id="btn-exposure" onclick="switchTerm('exposure')">
+        <span class="index-badge">02. Cross-Section</span>
+        <h3>追求曝險
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </h3>
+        <span class="subtitle">物理學對照：碰撞截面 (Collision Cross-section)</span>
+      </button>
+
+      <!-- Card 3 -->
+      <button class="term-card" id="btn-survival" onclick="switchTerm('survival')">
+        <span class="index-badge">03. Absorbing Barrier</span>
+        <h3>在場上待久
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </h3>
+        <span class="subtitle">物理學對照：遍歷性與吸收壁 (Non-Ergodicity)</span>
+      </button>
+
+      <!-- Card 4 -->
+      <button class="term-card" id="btn-risk" onclick="switchTerm('risk')">
+        <span class="index-badge">04. Fluctuation-Diffusion</span>
+        <h3>風險與波動
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </h3>
+        <span class="subtitle">物理學對照：擴散與漲落 (Diffusion & Fluctuation)</span>
+      </button>
+
+      <!-- Card 5 -->
+      <button class="term-card" id="btn-advisory" onclick="switchTerm('advisory')">
+        <span class="index-badge">05. Legal Boundary</span>
+        <h3>分析與推介建議
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </h3>
+        <span class="subtitle">物理對照：麥克斯韋妖 (Maxwell's Demon)</span>
+      </button>
+    </section>
+
+    <!-- Content Columns -->
+    <section class="content-area">
+      
+      <!-- Details Panel -->
+      <div class="details-panel" id="details-panel">
+        <div class="details-header">
+          <h2 id="term-title">運氣與隨機性 (Luck & Randomness)</h2>
+          <div class="physics-subtitle" id="term-physics-sub">物理學對照：布朗運動 (Brownian Motion) / 隨機漫步 (Random Walk)</div>
+        </div>
+
+        <!-- Section: Finance Def -->
+        <div class="detail-section">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            金融市場定義
+          </h4>
+          <p id="term-finance-desc">市場短期價格變動受成千上萬隨機資訊碰撞，呈現高度隨機性。投資人單次的成功，在極大程度上受運氣支配。</p>
+        </div>
+
+        <!-- Section: Physics Analogy -->
+        <div class="detail-section">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M5 17V5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v12"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            物理模型類比
+          </h4>
+          <p id="term-physics-desc">花粉微粒懸浮於液體中，受到水分子的無規則撞擊而作無軌跡運動。單一粒子的路徑不可預測，但集體分布會遵循極度對稱且穩定的高斯常態分佈。</p>
+        </div>
+
+        <!-- Section: Teaching Guide -->
+        <div class="detail-section">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            教師教學引導與口語表達
+          </h4>
+          <div class="teaching-box" id="term-teaching-desc">
+            <p>「各位老師，當我們看見某個人在股市短暫暴賺，就像看見水中一顆突然往右飄了一大步的花粉。這不是因為花粉自己想往右，而是水分子的碰撞剛好產生了正向隨機偏差（運氣）。我們不該將『運氣的隨機分布結果』誤認為是可以複製的『個人實力』。」</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulation Panel -->
+      <div class="sim-panel">
+        <div class="sim-canvas-wrapper">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <!-- Dynamic Controls -->
+        <div class="sim-controls" id="sim-controls">
+          <!-- Controls will be populated by JS based on active term -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>投資策略研習專案管理 &copy; 2026. Designed with Physics Modeling.</p>
+  </footer>
+
+  <script>
+    /* --- Term Data Configuration --- */
+    const termData = {
+      luck: {
+        title: "運氣與隨機性 (Luck & Randomness)",
+        physicsSub: "物理學對照：布朗運動 (Brownian Motion) / 隨機漫步 (Random Walk)",
+        financeDesc: "市場短期價格變動受成千上萬隨機資訊與不確定性的交易行為碰撞，呈現高度隨機性。投資人單次的爆發獲利，本質上只是隨機波動在極端分布（高斯尾部）中的『運氣』展現，並不可持續與複製。",
+        physicsDesc: "懸浮在水中的花粉粒子，受到四周無數肉眼不可見的水分子進行隨機碰撞。單一花粉粒子的下一個移動軌跡完全無法被精確預測；但當成千上萬的粒子同時漫步時，其終點分布將形成完美的常態分布（高斯分布）。",
+        teachingDesc: "「各位老師，當我們看見某個人在股市短暫暴賺，就像看見水中一顆突然往右飄了一大步的花粉。這不是因為花粉自己想往右，而是水分子的碰撞剛好產生了正向隨機偏差（運氣）。我們在理財教育中，必須引導學生區分『實力』與『幸運的隨機結果』。因為把運氣當實力的人，在下一次碰撞中，往往就會隨機地虧回去。」",
+        controls: [
+          { id: 'param-speed', label: '波動率 (Step Size)', min: 1, max: 10, value: 4 },
+          { id: 'param-count', label: '粒子數 (Particles)', min: 1, max: 80, value: 30 }
+        ],
+        initSim: function(canvas, ctx, getVal) {
+          return new BrownianSim(canvas, ctx, getVal);
+        }
+      },
+      exposure: {
+        title: "追求曝險 (Risk Factor Exposure)",
+        physicsSub: "物理學對照：碰撞截面 (Collision Cross-section)",
+        financeDesc: "在市場中暴露於特定系統性風險因子（如市場因子、規模因子、價值因子）的程度。如果完全不持有風險資產（如全放定存），此時曝險截面為零，將完全無法獲得任何市場長期增長的紅利。",
+        physicsDesc: "在粒子物理學中，表示兩種粒子發生相互作用（如碰撞或捕獲）的有效機率面積。碰撞截面積越大，探測器捕獲目標粒子（如宇宙射線、中子）的機率越高；若截面積為零，則碰撞機率完全為零。",
+        teachingDesc: "「各位老師，宇宙裡有無數的暗物質穿透我們的身體，但因為我們與它的交互作用截面太小，我們完全捕獲不到它。在市場中，經濟的增長、科技創新的成果就像是隨機掉落的幸運粒子。而你的投資部位就是『碰撞截面』。如果你把所有錢放定存（零曝險），你的截面就是零，再好的時代紅利也撞不到你。追求運氣的前提，是先用合理的資產配置，把你的碰撞截面撐開。」",
+        controls: [
+          { id: 'param-size', label: '曝險截面大小 (Cross-Section Width)', min: 10, max: 200, value: 80 },
+          { id: 'param-flow', label: '好運粒子流速 (Flow Rate)', min: 1, max: 10, value: 5 }
+        ],
+        initSim: function(canvas, ctx, getVal) {
+          return new CollisionSim(canvas, ctx, getVal);
+        }
+      },
+      survival: {
+        title: "在場上待久 (Survival Probability)",
+        physicsSub: "物理學對照：遍歷性破缺與吸收壁 (Non-Ergodicity & Absorbing Barrier)",
+        financeDesc: "在投資生涯中絕對避免觸及『破產、爆倉、或被迫割肉』等無法挽回的底線。一旦被消滅（觸及吸收壁），複利公式中最重要的時間乘數（t）將被迫歸零，後續所有升幅都與你無關。",
+        physicsDesc: "在隨機過程中，『吸收狀態』是一旦進入後就再也無法跳出的狀態。如果一個漫步系統底部有一面吸收壁，任何碰到吸收壁的粒子會立刻被凍結並剔除。在此系統中，『時間平均』不等於『空間平均』（遍歷性破缺），因為個體隨時間推進，觸碰吸收壁而消失的累積概率會不斷上升。",
+        teachingDesc: "「六個人玩一次俄羅斯輪盤，只有一發子彈，贏了拿 100 萬。6 個人同時玩一次，平均收益率很高，因為有 5 個人會賺到錢。但如果你自己一個人連續玩 6 次，生存機率就是零。這叫遍歷性破缺。在投資中，如果你開太大的槓桿，或者拿生活救急錢梭哈，一旦市場遇上極端事件，你就觸碰了『破產壁』，被強制出局。留在場上活下去，才是讓複利發揮威力的首要物理前提。」",
+        controls: [
+          { id: 'param-leverage', label: '槓桿倍數 (Volatility/Leverage)', min: 1, max: 12, value: 4 },
+          { id: 'param-barrier', label: '吸收壁安全邊際 (Ruin Barrier)', min: 5, max: 80, value: 30 }
+        ],
+        initSim: function(canvas, ctx, getVal) {
+          return new ErgodicitySim(canvas, ctx, getVal);
+        }
+      },
+      risk: {
+        title: "風險與波動 (Risk & Volatility)",
+        physicsSub: "物理學對照：擴散與隨機漲落 (Diffusion & Fluctuation)",
+        financeDesc: "資產價格隨時間推移產生的擴散與不確定波動範圍。高風險意味著市場溫度極高，價格在短時間內會擴散到極寬廣的範圍，顯著增加了觸碰破產界線的可能性。",
+        physicsDesc: "熱力學中，微觀粒子由於熱運動而在空間中產生的無規則擴散。系統的溫度代表了內部漲落起伏的強度。溫度越高，擴散係數越大，粒子在相同時間內擴散的半徑就越廣，越容易跨越原本的位能井障礙（勢壘）而逃逸。",
+        teachingDesc: "「在物理學中，風險就像是系統的『溫度』。當市場高溫（劇烈波動）時，資金的隨機擴散範圍會被劇烈拉大。如果你的防護牆（安全邊際）不夠高，資金很容易就會擴散到破產吸收壁。所以控制風險有兩種方式：第一是降溫（減小持股曝險比例），第二是加深你的位能井（保留充足現金緩衝、配置低相關資產），以防隨機漲落衝破你的承受極限。」",
+        controls: [
+          { id: 'param-temp', label: '市場溫度/波動率 (Volatility/Temp)', min: 1, max: 15, value: 5 },
+          { id: 'param-well', label: '安全勢壘高度 (Barrier Height)', min: 20, max: 120, value: 70 }
+        ],
+        initSim: function(canvas, ctx, getVal) {
+          return new FluctuationSim(canvas, ctx, getVal);
+        }
+      },
+      advisory: {
+        title: "分析意見與推介建議 (Analytical Opinions & Recommending Advice)",
+        physicsSub: "物理學對照：統計熱力學規律 vs. 麥克斯韋妖 (Thermodynamics vs. Maxwell's Demon)",
+        financeDesc: "依據台灣《證券投資信託及顧問法》，未經許可不得對個別有價證券（個股）提供具體價格走勢分析、支撐壓力、買賣點預測或交易推介建議。違者處五年以下有期徒刑，併科罰金。合法教育界線在於傳授理論與大盤建模，而非干預個股交易決策。",
+        physicsDesc: "統計熱力學僅研究整個系統集體的宏觀物理波動（類比大盤指數或建模方法學）。而虛擬的『麥克斯韋妖（Maxwell's Demon）』試圖在微觀層面挑選、干預個別隨機分子的運動方向（類比對特定個股進行買賣預測與擇時干預）。在隨機系統中，對個別粒子的主動篩選干涉在法規上構成高度管制的『投顧業務』，非法干涉將跨越法律紅線。",
+        teachingDesc: "「各位老師，法律規定『不得提供分析意見與推介建議』，簡而言之就是：『我們可以教學生怎麼做釣竿、怎麼分析洋流與隨機漂流（建模方法學與指數規律），但我們絕對不能指著水裡特定的某一條魚，叫他現在買或賣。』教導建模、分析歷史大盤（S&P 500）是合法的學術探究，但推薦個股、分析特定股票的買賣點與預測價位，就跨越了粒子干預的麥克斯韋妖紅線。課堂的核心在於探究方法，而非給出交易指令。」",
+        controls: [
+          { id: 'param-demonspeed', label: '分子運動速度 (Particle Speed)', min: 1, max: 10, value: 4 },
+          { id: 'param-demonactive', label: '啟動麥克斯韋妖 (Demon Active)', min: 0, max: 1, value: 0 }
+        ],
+        initSim: function(canvas, ctx, getVal) {
+          return new DemonSim(canvas, ctx, getVal);
+        }
+      }
+    };
+
+    /* --- Simulation Classes --- */
+
+    // 1. Brownian Motion Simulation
+    class BrownianSim {
+      constructor(canvas, ctx, getVal) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.getVal = getVal;
+        this.particles = [];
+        this.history = [];
+        this.reset();
+      }
+
+      reset() {
+        const count = this.getVal('param-count');
+        this.particles = [];
+        this.history = [];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: this.canvas.width / 2,
+            y: this.canvas.height / 2 - 40,
+            color: i === 0 ? '#00f2fe' : 'rgba(79, 172, 254, 0.25)',
+            lineWidth: i === 0 ? 2.5 : 1,
+            path: [{x: this.canvas.width / 2, y: this.canvas.height / 2 - 40}],
+            active: true
+          });
+        }
+      }
+
+      update() {
+        const stepSize = this.getVal('param-speed');
+        const count = this.getVal('param-count');
+
+        // Adjust particle count dynamically
+        if (this.particles.length < count) {
+          for (let i = this.particles.length; i < count; i++) {
+            this.particles.push({
+              x: this.canvas.width / 2,
+              y: this.canvas.height / 2 - 40,
+              color: 'rgba(79, 172, 254, 0.25)',
+              lineWidth: 1,
+              path: [{x: this.canvas.width / 2, y: this.canvas.height / 2 - 40}],
+              active: true
+            });
+          }
+        } else if (this.particles.length > count) {
+          this.particles = this.particles.slice(0, count);
+        }
+
+        this.particles.forEach(p => {
+          if (!p.active) return;
+          // Random Walk update
+          p.x += (Math.random() - 0.5) * stepSize * 4;
+          p.y += (Math.random() - 0.5) * stepSize * 4;
+
+          // Keep path updated (limit history to 150 points for performance)
+          p.path.push({x: p.x, y: p.y});
+          if (p.path.length > 150) {
+            p.path.shift();
+          }
+
+          // Boundary limit
+          if (p.x < 0 || p.x > this.canvas.width || p.y < 0 || p.y > this.canvas.height) {
+            p.x = this.canvas.width / 2;
+            p.y = this.canvas.height / 2 - 40;
+            p.path = [{x: p.x, y: p.y}];
+          }
+        });
+      }
+
+      draw() {
+        this.ctx.fillStyle = 'rgba(8, 12, 20, 0.2)'; // Motion blur effect
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Draw start point marker
+        this.ctx.beginPath();
+        this.ctx.arc(this.canvas.width / 2, this.canvas.height / 2 - 40, 5, 0, Math.PI * 2);
+        this.ctx.fillStyle = '#bf55ec';
+        this.ctx.fill();
+        this.ctx.closePath();
+
+        // Draw paths
+        this.particles.forEach(p => {
+          this.ctx.beginPath();
+          this.ctx.strokeStyle = p.color;
+          this.ctx.lineWidth = p.lineWidth;
+          if (p.path.length > 1) {
+            this.ctx.moveTo(p.path[0].x, p.path[0].y);
+            for (let k = 1; k < p.path.length; k++) {
+              this.ctx.lineTo(p.path[k].x, p.path[k].y);
+            }
+          }
+          this.ctx.stroke();
+          this.ctx.closePath();
+        });
+
+        // Draw the primary particle glowing head
+        if (this.particles.length > 0) {
+          const mainP = this.particles[0];
+          this.ctx.beginPath();
+          this.ctx.arc(mainP.x, mainP.y, 6, 0, Math.PI * 2);
+          this.ctx.fillStyle = '#00f2fe';
+          this.ctx.shadowBlur = 10;
+          this.ctx.shadowColor = '#00f2fe';
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0; // reset
+          this.ctx.closePath();
+        }
+
+        // Draw standard distribution at the bottom as a watermark/indicator
+        this.ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        const midX = this.canvas.width / 2;
+        const baselineY = this.canvas.height - 30;
+        for (let x = 0; x < this.canvas.width; x++) {
+          const dist = (x - midX) / 80;
+          const y = baselineY - Math.exp(-dist * dist) * 60;
+          if (x === 0) this.ctx.moveTo(x, y);
+          else this.ctx.lineTo(x, y);
+        }
+        this.ctx.stroke();
+        this.ctx.closePath();
+      }
+    }
+
+    // 2. Collision Cross-section Simulation
+    class CollisionSim {
+      constructor(canvas, ctx, getVal) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.getVal = getVal;
+        this.particles = [];
+        this.capturedCount = 0;
+        this.totalCount = 0;
+        this.glowTicks = 0;
+        this.reset();
+      }
+
+      reset() {
+        this.particles = [];
+        this.capturedCount = 0;
+        this.totalCount = 0;
+        this.glowTicks = 0;
+      }
+
+      update() {
+        const flow = this.getVal('param-flow');
+        const size = this.getVal('param-size');
+
+        // Spawn particles
+        if (Math.random() < flow * 0.15) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: 0,
+            vy: 2 + Math.random() * 3,
+            color: 'rgba(0, 242, 254, 0.8)'
+          });
+          this.totalCount++;
+        }
+
+        // Plate properties
+        const plateY = this.canvas.height - 60;
+        const plateWidth = size;
+        const plateX = (this.canvas.width - plateWidth) / 2;
+
+        this.particles.forEach((p, idx) => {
+          p.y += p.vy;
+
+          // Check hit
+          if (p.y >= plateY - 4 && p.y <= plateY + 4) {
+            if (p.x >= plateX && p.x <= plateX + plateWidth) {
+              // Collided!
+              this.capturedCount++;
+              this.particles.splice(idx, 1);
+              this.glowTicks = 12; // trigger flash effect
+            }
+          }
+
+          // Out of bounds
+          if (p.y > this.canvas.height) {
+            this.particles.splice(idx, 1);
+          }
+        });
+
+        if (this.glowTicks > 0) this.glowTicks--;
+      }
+
+      draw() {
+        this.ctx.fillStyle = '#080c14';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Draw particles
+        this.particles.forEach(p => {
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          this.ctx.fillStyle = p.color;
+          this.ctx.shadowBlur = 4;
+          this.ctx.shadowColor = p.color;
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0;
+          this.ctx.closePath();
+        });
+
+        // Draw detector plate (Exposure Area)
+        const size = this.getVal('param-size');
+        const plateWidth = size;
+        const plateX = (this.canvas.width - plateWidth) / 2;
+        const plateY = this.canvas.height - 60;
+
+        this.ctx.beginPath();
+        this.ctx.roundRect(plateX, plateY, plateWidth, 8, 4);
+        
+        if (this.glowTicks > 0) {
+          this.ctx.fillStyle = '#00f2fe';
+          this.ctx.shadowBlur = 20;
+          this.ctx.shadowColor = '#00f2fe';
+        } else {
+          this.ctx.fillStyle = 'rgba(79, 172, 254, 0.8)';
+          this.ctx.shadowBlur = 4;
+          this.ctx.shadowColor = 'rgba(79, 172, 254, 0.4)';
+        }
+        this.ctx.fill();
+        this.ctx.shadowBlur = 0;
+        this.ctx.closePath();
+
+        // Draw Plate Label
+        this.ctx.fillStyle = '#f3f4f6';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText("曝險部位 (投資組合)", this.canvas.width / 2, plateY + 25);
+
+        // Draw Counters
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`飄過紅利粒子數: ${this.totalCount}`, 20, 30);
+        
+        this.ctx.fillStyle = '#00f2fe';
+        this.ctx.font = 'bold 14px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.fillText(`捕獲幸運點數: ${this.capturedCount}`, 20, 55);
+
+        // Draw Capture Rate
+        const rate = this.totalCount > 0 ? ((this.capturedCount / this.totalCount) * 100).toFixed(1) : "0.0";
+        this.ctx.fillStyle = '#9ca3af';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.fillText(`好運捕獲率: ${rate}%`, 20, 80);
+      }
+    }
+
+    // 3. Ergodicity & Absorbing Barrier Simulation
+    class ErgodicitySim {
+      constructor(canvas, ctx, getVal) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.getVal = getVal;
+        this.paths = [];
+        this.tick = 0;
+        this.reset();
+      }
+
+      reset() {
+        this.paths = [];
+        this.tick = 0;
+        const count = 12;
+        const startY = this.canvas.height / 2 - 40;
+        for (let i = 0; i < count; i++) {
+          this.paths.push({
+            points: [{x: 0, y: startY}],
+            active: true,
+            color: 'rgba(79, 172, 254, 0.7)'
+          });
+        }
+      }
+
+      update() {
+        const leverage = this.getVal('param-leverage');
+        const barrierDist = this.getVal('param-barrier');
+        
+        const barrierY = this.canvas.height / 2 - 40 + barrierDist * 2.5;
+
+        // Path step limit
+        if (this.tick >= this.canvas.width) {
+          this.reset();
+          return;
+        }
+
+        const stepX = 3;
+        this.tick += stepX;
+
+        this.paths.forEach(p => {
+          if (!p.active) return;
+
+          const lastPt = p.points[p.points.length - 1];
+          // Geometric Brownian-like step
+          const drift = -0.15; // upward tendency representing market return
+          const rand = (Math.random() - 0.5) * leverage * 8;
+          const newY = lastPt.y + drift + rand;
+
+          p.points.push({x: this.tick, y: newY});
+
+          // Check barrier collision
+          if (newY >= barrierY) {
+            p.active = false;
+            p.color = '#ff4b4b'; // ruin color
+          }
+        });
+      }
+
+      draw() {
+        // We draw the grid and paths
+        this.ctx.fillStyle = '#080c14';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Draw ruin barrier
+        const barrierDist = this.getVal('param-barrier');
+        const barrierY = this.canvas.height / 2 - 40 + barrierDist * 2.5;
+
+        this.ctx.strokeStyle = '#ff4b4b';
+        this.ctx.lineWidth = 2;
+        this.ctx.setLineDash([6, 4]);
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, barrierY);
+        this.ctx.lineTo(this.canvas.width, barrierY);
+        this.ctx.stroke();
+        this.ctx.setLineDash([]); // reset
+        this.ctx.closePath();
+
+        // Label barrier
+        this.ctx.fillStyle = '#ff4b4b';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'right';
+        this.ctx.fillText("破產壁 (Absorbing Barrier / Ruin)", this.canvas.width - 20, barrierY - 8);
+
+        // Draw start line marker
+        const startY = this.canvas.height / 2 - 40;
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, startY);
+        this.ctx.lineTo(this.canvas.width, startY);
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Draw paths
+        let activeCount = 0;
+        this.paths.forEach(p => {
+          if (p.active) activeCount++;
+          
+          this.ctx.beginPath();
+          this.ctx.strokeStyle = p.color;
+          this.ctx.lineWidth = p.active ? 1.8 : 1.2;
+          if (p.points.length > 0) {
+            this.ctx.moveTo(p.points[0].x, p.points[0].y);
+            for (let i = 1; i < p.points.length; i++) {
+              this.ctx.lineTo(p.points[i].x, p.points[i].y);
+            }
+          }
+          this.ctx.stroke();
+          this.ctx.closePath();
+
+          // Draw freeze marker if dead
+          if (!p.active) {
+            const endPt = p.points[p.points.length - 1];
+            this.ctx.beginPath();
+            this.ctx.arc(endPt.x, endPt.y, 4, 0, Math.PI * 2);
+            this.ctx.fillStyle = '#ff4b4b';
+            this.ctx.fill();
+            this.ctx.closePath();
+          }
+        });
+
+        // Draw Status Panel
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`總資產帳戶數: ${this.paths.length}`, 20, 30);
+        
+        this.ctx.fillStyle = '#00e676';
+        this.ctx.fillText(`存活帳戶數: ${activeCount}`, 20, 50);
+
+        this.ctx.fillStyle = '#ff4b4b';
+        this.ctx.fillText(`出局(破產)帳戶數: ${this.paths.length - activeCount}`, 20, 70);
+
+        const survivalRate = ((activeCount / this.paths.length) * 100).toFixed(0);
+        this.ctx.fillStyle = '#f3f4f6';
+        this.ctx.font = 'bold 13px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.fillText(`系統存活機率: ${survivalRate}%`, 20, 95);
+      }
+    }
+
+    // 4. Diffusion & Fluctuation Simulation (Particles in a potential well)
+    class FluctuationSim {
+      constructor(canvas, ctx, getVal) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.getVal = getVal;
+        this.particles = [];
+        this.reset();
+      }
+
+      reset() {
+        this.particles = [];
+        const count = 40;
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height - 100;
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: centerX + (Math.random() - 0.5) * 40,
+            y: centerY + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2,
+            color: 'rgba(79, 172, 254, 0.8)'
+          });
+        }
+      }
+
+      update() {
+        const temp = this.getVal('param-temp');
+        const wellHeight = this.getVal('param-well');
+        
+        const centerX = this.canvas.width / 2;
+        const wellBottomY = this.canvas.height - 80;
+        const wellLeft = centerX - 120;
+        const wellRight = centerX + 120;
+        const wellTopY = wellBottomY - wellHeight;
+
+        this.particles.forEach(p => {
+          // Dynamic heat force (fluctuation / random noise)
+          p.vx += (Math.random() - 0.5) * temp * 0.4;
+          p.vy += (Math.random() - 0.5) * temp * 0.4;
+
+          // Drag to slow down particles slightly (cooling effect)
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Physics potential well limits (gravity-like potential pull to well center)
+          if (p.x >= wellLeft && p.x <= wellRight) {
+            // Inside the potential well: pull down to the bottom
+            p.vy += 0.15; // gravity pull
+
+            // Collide with well walls
+            if (p.y > wellBottomY - 5) {
+              p.y = wellBottomY - 5;
+              p.vy = -Math.abs(p.vy) * 0.7; // bounce
+            }
+            if (p.x < wellLeft + 5) {
+              // Left wall collision if below top
+              if (p.y > wellTopY) {
+                p.x = wellLeft + 5;
+                p.vx = Math.abs(p.vx) * 0.7;
+              }
+            }
+            if (p.x > wellRight - 5) {
+              // Right wall collision if below top
+              if (p.y > wellTopY) {
+                p.x = wellRight - 5;
+                p.vx = -Math.abs(p.vx) * 0.7;
+              }
+            }
+          } else {
+            // Outside the well (escaped particles!)
+            p.color = '#ff4b4b'; // mark as danger/risky
+            // Simple boundary bounce for escaped particles
+            if (p.x < 10) { p.x = 10; p.vx = -p.vx; }
+            if (p.x > this.canvas.width - 10) { p.x = this.canvas.width - 10; p.vx = -p.vx; }
+            if (p.y > this.canvas.height - 10) { p.y = this.canvas.height - 10; p.vy = -p.vy; }
+            if (p.y < 10) { p.y = 10; p.vy = -p.vy; }
+          }
+        });
+      }
+
+      draw() {
+        this.ctx.fillStyle = '#080c14';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const centerX = this.canvas.width / 2;
+        const wellBottomY = this.canvas.height - 80;
+        const wellLeft = centerX - 120;
+        const wellRight = centerX + 120;
+        const wellHeight = this.getVal('param-well');
+        const wellTopY = wellBottomY - wellHeight;
+
+        // Draw Potential Well
+        this.ctx.strokeStyle = '#bf55ec';
+        this.ctx.lineWidth = 3;
+        this.ctx.beginPath();
+        // Left platform
+        this.ctx.moveTo(0, wellTopY);
+        this.ctx.lineTo(wellLeft, wellTopY);
+        // Down Left wall
+        this.ctx.lineTo(wellLeft, wellBottomY);
+        // Bottom
+        this.ctx.lineTo(wellRight, wellBottomY);
+        // Up Right wall
+        this.ctx.lineTo(wellRight, wellTopY);
+        // Right platform
+        this.ctx.lineTo(this.canvas.width, wellTopY);
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Draw wall glow
+        this.ctx.strokeStyle = 'rgba(191, 85, 236, 0.2)';
+        this.ctx.lineWidth = 10;
+        this.ctx.beginPath();
+        this.ctx.moveTo(wellLeft, wellTopY);
+        this.ctx.lineTo(wellLeft, wellBottomY);
+        this.ctx.lineTo(wellRight, wellBottomY);
+        this.ctx.lineTo(wellRight, wellTopY);
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Draw Labels
+        this.ctx.fillStyle = '#bf55ec';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText("安全位能井 (資產配置與安全邊際)", centerX, wellBottomY + 25);
+        this.ctx.fillStyle = '#ff4b4b';
+        this.ctx.fillText("外溢風險區 (Ruin Zone)", 70, wellTopY - 15);
+        this.ctx.fillText("外溢風險區 (Ruin Zone)", this.canvas.width - 70, wellTopY - 15);
+
+        // Draw particles
+        let escapeCount = 0;
+        this.particles.forEach(p => {
+          const escaped = p.x < wellLeft || p.x > wellRight;
+          if (escaped) escapeCount++;
+
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          this.ctx.fillStyle = escaped ? '#ff4b4b' : '#00f2fe';
+          this.ctx.shadowBlur = 6;
+          this.ctx.shadowColor = escaped ? '#ff4b4b' : '#00f2fe';
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0;
+          this.ctx.closePath();
+        });
+
+        // Draw stats
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        this.ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`總資產分子數: ${this.particles.length}`, 20, 30);
+        
+        this.ctx.fillStyle = '#00f2fe';
+        this.ctx.fillText(`安全受控分子: ${this.particles.length - escapeCount}`, 20, 50);
+
+        this.ctx.fillStyle = '#ff4b4b';
+        this.ctx.fillText(`風險逃逸分子: ${escapeCount}`, 20, 70);
+
+        const leakRatio = ((escapeCount / this.particles.length) * 100).toFixed(0);
+        this.ctx.fillStyle = '#f3f4f6';
+        this.ctx.font = 'bold 13px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.fillText(`風險外溢機率: ${leakRatio}%`, 20, 95);
+      }
+    }
+
+    // 5. Legal Boundary / Maxwell's Demon Simulation
+    class DemonSim {
+      constructor(canvas, ctx, getVal) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.getVal = getVal;
+        this.particles = [];
+        this.gateOpen = false;
+        this.reset();
+      }
+
+      reset() {
+        this.particles = [];
+        const count = 32;
+        const midX = this.canvas.width / 2;
+        for (let i = 0; i < count; i++) {
+          // Half start left, half start right
+          const isLeft = i < count / 2;
+          const speed = (i % 2 === 0) ? 4 : 1.5; // Fast (Red) vs Slow (Blue)
+          const angle = Math.random() * Math.PI * 2;
+          this.particles.push({
+            x: isLeft ? Math.random() * (midX - 20) + 10 : Math.random() * (midX - 20) + midX + 10,
+            y: Math.random() * (this.canvas.height - 40) + 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            speedType: speed > 2.5 ? 'fast' : 'slow',
+            color: speed > 2.5 ? '#ff4b4b' : '#4facfe' // Fast is Red, Slow is Blue
+          });
+        }
+      }
+
+      update() {
+        const speedMultiplier = this.getVal('param-demonspeed') * 0.25;
+        const demonActive = this.getVal('param-demonactive') === 1;
+        const midX = this.canvas.width / 2;
+        
+        // Gate range
+        const gateTop = this.canvas.height / 2 - 45;
+        const gateBottom = this.canvas.height / 2 + 45;
+
+        // Auto control gateOpen flag for animation effect
+        this.gateOpen = false;
+
+        this.particles.forEach(p => {
+          const prevX = p.x;
+          p.x += p.vx * speedMultiplier;
+          p.y += p.vy * speedMultiplier;
+
+          // Wall and boundary bounce
+          if (p.y < 8) { p.y = 8; p.vy = -p.vy; }
+          if (p.y > this.canvas.height - 8) { p.y = this.canvas.height - 8; p.vy = -p.vy; }
+          if (p.x < 8) { p.x = 8; p.vx = -p.vx; }
+          if (p.x > this.canvas.width - 8) { p.x = this.canvas.width - 8; p.vx = -p.vx; }
+
+          // Partition collision
+          const crossing = (prevX < midX && p.x >= midX) || (prevX > midX && p.x <= midX);
+          if (crossing) {
+            const inGate = p.y >= gateTop && p.y <= gateBottom;
+            if (inGate) {
+              if (demonActive) {
+                // Maxwell's Demon sorting logic
+                // Left -> Right: only let FAST (red) pass
+                if (prevX < midX && p.speedType === 'fast') {
+                  this.gateOpen = true; // Open gate
+                } 
+                // Right -> Left: only let SLOW (blue) pass
+                else if (prevX > midX && p.speedType === 'slow') {
+                  this.gateOpen = true; // Open gate
+                }
+                // Otherwise: bounce! (Deny entry)
+                else {
+                  p.x = prevX;
+                  p.vx = -p.vx;
+                }
+              } else {
+                // Demon is OFF: gate behaves as simple open air
+                this.gateOpen = true;
+              }
+            } else {
+              // Hit the solid wall: bounce!
+              p.x = prevX;
+              p.vx = -p.vx;
+            }
+          }
+        });
+      }
+
+      draw() {
+        this.ctx.fillStyle = '#080c14';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const midX = this.canvas.width / 2;
+        const gateTop = this.canvas.height / 2 - 45;
+        const gateBottom = this.canvas.height / 2 + 45;
+        const demonActive = this.getVal('param-demonactive') === 1;
+
+        // Draw solid wall halves
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        this.ctx.lineWidth = 4;
+        
+        // Top partition wall
+        this.ctx.beginPath();
+        this.ctx.moveTo(midX, 0);
+        this.ctx.lineTo(midX, gateTop);
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Bottom partition wall
+        this.ctx.beginPath();
+        this.ctx.moveTo(midX, gateBottom);
+        this.ctx.lineTo(midX, this.canvas.height);
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Draw Gate indicator
+        this.ctx.beginPath();
+        this.ctx.moveTo(midX, gateTop);
+        this.ctx.lineTo(midX, gateBottom);
+        if (this.gateOpen) {
+          this.ctx.strokeStyle = 'rgba(0, 230, 118, 0.4)'; // green open glow
+          this.ctx.lineWidth = 10;
+        } else {
+          this.ctx.strokeStyle = demonActive ? 'rgba(255, 75, 75, 0.5)' : 'rgba(255, 255, 255, 0.05)';
+          this.ctx.lineWidth = 2;
+        }
+        this.ctx.stroke();
+        this.ctx.closePath();
+
+        // Draw gate door lines if closed
+        if (!this.gateOpen) {
+          this.ctx.strokeStyle = demonActive ? '#ff4b4b' : '#9ca3af';
+          this.ctx.lineWidth = 3;
+          this.ctx.beginPath();
+          this.ctx.moveTo(midX, gateTop);
+          this.ctx.lineTo(midX, gateBottom);
+          this.ctx.stroke();
+          this.ctx.closePath();
+        }
+
+        // Draw particles
+        let leftFast = 0, leftSlow = 0, rightFast = 0, rightSlow = 0;
+        this.particles.forEach(p => {
+          if (p.x < midX) {
+            if (p.speedType === 'fast') leftFast++; else leftSlow++;
+          } else {
+            if (p.speedType === 'fast') rightFast++; else rightSlow++;
+          }
+
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          this.ctx.fillStyle = p.color;
+          this.ctx.shadowBlur = 5;
+          this.ctx.shadowColor = p.color;
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0;
+          this.ctx.closePath();
+        });
+
+        // Draw Demon Eye at the gate if active
+        if (demonActive) {
+          this.ctx.beginPath();
+          this.ctx.arc(midX, this.canvas.height / 2, 8, 0, Math.PI * 2);
+          this.ctx.fillStyle = '#ff4b4b';
+          this.ctx.shadowBlur = 10;
+          this.ctx.shadowColor = '#ff4b4b';
+          this.ctx.fill();
+          this.ctx.shadowBlur = 0;
+          
+          this.ctx.fillStyle = '#080c14';
+          this.ctx.beginPath();
+          this.ctx.arc(midX, this.canvas.height / 2, 3, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // Draw Labels
+        this.ctx.fillStyle = '#9ca3af';
+        this.ctx.font = '11px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'center';
+        this.ctx.fillText("左室: 學術/大盤規律", midX / 2, 25);
+        this.ctx.fillText("右室: 投顧個股干涉區", midX + midX / 2, 25);
+
+        // Draw stats
+        this.ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        this.ctx.font = '11px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`左室分子數: ${leftFast + leftSlow} (高增長: ${leftFast}, 低增長: ${leftSlow})`, 15, this.canvas.height - 35);
+        this.ctx.fillText(`右室分子數: ${rightFast + rightSlow} (高增長: ${rightFast}, 低增長: ${rightSlow})`, midX + 15, this.canvas.height - 35);
+
+        this.ctx.fillStyle = demonActive ? '#ff4b4b' : '#9ca3af';
+        this.ctx.font = 'bold 12px ' + getComputedStyle(document.body).fontFamily;
+        this.ctx.fillText(demonActive ? "麥克斯韋妖：主動篩選個股中" : "狀態：自然熱擴散 (學術/大盤分析)", 15, this.canvas.height - 15);
+      }
+    }
+
+
+    /* --- Controller & View Logic --- */
+    let currentTerm = 'luck';
+    let activeSim = null;
+    let isRunning = true;
+    let animationFrameId = null;
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Resize canvas correctly for high DPI screens
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpi = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpi;
+      canvas.height = rect.height * dpi;
+      ctx.scale(dpi, dpi);
+      
+      // Let the CSS scale it down
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      
+      // Map logical dimensions
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      if (activeSim) {
+        activeSim.reset();
+      }
+    }
+
+    // Helper to get slider values
+    function getVal(id) {
+      const el = document.getElementById(id);
+      return el ? parseFloat(el.value) : 1;
+    }
+
+    // Populates sliders in the control section
+    function renderControls(controls) {
+      const wrapper = document.getElementById('sim-controls');
+      let html = '';
+      
+      controls.forEach(c => {
+        // Custom formatting for DemonActive slider
+        if (c.id === 'param-demonactive') {
+          html += `
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="${c.id}">${c.label}</label>
+                <span class="val" id="${c.id}-val">${c.value === 1 ? '啟動 (個股推介)' : '關閉 (宏觀大盤)'}</span>
+              </div>
+              <input type="range" id="${c.id}" min="${c.min}" max="${c.max}" value="${c.value}" step="1" oninput="updateDemonActiveLabel()">
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="slider-group">
+              <div class="slider-header">
+                <label for="${c.id}">${c.label}</label>
+                <span class="val" id="${c.id}-val">${c.value}</span>
+              </div>
+              <input type="range" id="${c.id}" min="${c.min}" max="${c.max}" value="${c.value}" oninput="updateSliderLabel('${c.id}')">
+            </div>
+          `;
+        }
+      });
+
+      html += `
+        <div class="btn-group">
+          <button class="primary-btn" id="playBtn" onclick="togglePlay()">暫停</button>
+          <button onclick="resetSimulation()">重設</button>
+        </div>
+      `;
+
+      wrapper.innerHTML = html;
+    }
+
+    // Custom toggle label update
+    window.updateDemonActiveLabel = function() {
+      const valEl = document.getElementById('param-demonactive-val');
+      const inputEl = document.getElementById('param-demonactive');
+      if (valEl && inputEl) {
+        valEl.textContent = parseFloat(inputEl.value) === 1 ? '啟動 (個股推介)' : '關閉 (宏觀大盤)';
+      }
+    };
+
+    // Slider value sync
+    window.updateSliderLabel = function(id) {
+      const valEl = document.getElementById(id + '-val');
+      const inputEl = document.getElementById(id);
+      if (valEl && inputEl) {
+        valEl.textContent = inputEl.value;
+      }
+    };
+
+    window.togglePlay = function() {
+      isRunning = !isRunning;
+      const playBtn = document.getElementById('playBtn');
+      if (playBtn) {
+        playBtn.textContent = isRunning ? "暫停" : "開始";
+      }
+    };
+
+    window.resetSimulation = function() {
+      if (activeSim) activeSim.reset();
+    };
+
+    // Switch active term
+    window.switchTerm = function(termId) {
+      if (termId === currentTerm && activeSim) return;
+      
+      // UI toggle active states
+      document.querySelectorAll('.term-card').forEach(card => card.classList.remove('active'));
+      const activeBtn = document.getElementById('btn-' + termId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const data = termData[termId];
+      currentTerm = termId;
+
+      // Text update
+      document.getElementById('term-title').textContent = data.title;
+      document.getElementById('term-physics-sub').textContent = data.physicsSub;
+      document.getElementById('term-finance-desc').textContent = data.financeDesc;
+      document.getElementById('term-physics-desc').textContent = data.physicsDesc;
+      document.getElementById('term-teaching-desc').querySelector('p').textContent = data.teachingDesc.replace(/^「|」$/g, '');
+
+      // Controls rendering
+      renderControls(data.controls);
+
+      // Simulation Init
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      isRunning = true;
+      activeSim = data.initSim(canvas, ctx, getVal);
+      resizeCanvas();
+      
+      // Restart loop
+      loop();
+    };
+
+    // Physics Loop
+    function loop() {
+      if (isRunning && activeSim) {
+        activeSim.update();
+      }
+      if (activeSim) {
+        activeSim.draw();
+      }
+      animationFrameId = requestAnimationFrame(loop);
+    }
+
+    // Window Events
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+    });
+
+    // Start App
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTerm('luck');
+    });
+
+  </script>
+</body>
+</html>
+
+

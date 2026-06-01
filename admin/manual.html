@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>專案設計手冊 & 操作手冊 | 投資策略研習</title>
+  <meta name="description" content="本手冊介紹投資策略研習專案的架構設計、物理模型論證框架，以及互動式字典的操作說明。">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(255, 255, 255, 0.18);
+      
+      --accent-cyan: #00f2fe;
+      --accent-blue: #4facfe;
+      --accent-purple: #bf55ec;
+      --accent-orange: #f39c12;
+      
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      
+      --font-sans: 'Outfit', 'Noto Sans TC', sans-serif;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Nebula Background */
+    body::before, body::after {
+      content: "";
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(160px);
+      opacity: 0.12;
+    }
+
+    body::before {
+      background: radial-gradient(circle, var(--accent-purple) 0%, transparent 70%);
+      top: 10%;
+      left: -100px;
+    }
+
+    body::after {
+      background: radial-gradient(circle, var(--accent-cyan) 0%, transparent 70%);
+      bottom: 10%;
+      right: -100px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 2rem 1.5rem;
+      z-index: 10;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 800px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 3rem;
+      z-index: 10;
+      position: relative;
+      flex-grow: 1;
+    }
+
+    /* Navigation Sidebar */
+    .nav-sidebar {
+      position: sticky;
+      top: 2rem;
+      height: fit-content;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-left: 2px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .nav-link.active {
+      color: var(--accent-cyan);
+      background: rgba(79, 172, 254, 0.05);
+      border-left-color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    /* Content Area */
+    .content-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      scroll-margin-top: 2rem;
+    }
+
+    section h2 {
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    section h2 svg {
+      color: var(--accent-cyan);
+      width: 24px;
+      height: 24px;
+    }
+
+    section h3 {
+      font-size: 1.15rem;
+      color: var(--accent-blue);
+      margin-top: 0.5rem;
+    }
+
+    p, li {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    ul, ol {
+      padding-left: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    strong {
+      color: var(--text-primary);
+    }
+
+    /* Custom UI Components for Manual */
+    .folder-tree {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 1.25rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: #79a3d9;
+      line-height: 1.5;
+    }
+
+    .folder-tree span.comment {
+      color: var(--text-muted);
+    }
+
+    .folder-tree span.highlight {
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    .feature-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(0, 242, 254, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .feature-card h4 {
+      font-size: 1rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-card h4 .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .feature-card p {
+      font-size: 0.85rem;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .term-card {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .term-card h4 {
+      font-size: 1rem;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .term-card .zh {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .formula {
+      background: rgba(0, 242, 254, 0.06);
+      border: 1px solid rgba(0, 242, 254, 0.13);
+      color: var(--accent-cyan);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    footer {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      z-index: 10;
+      position: relative;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-color);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .nav-sidebar {
+        display: none; /* Hide sidebar on tablet/mobile for manual simplicity */
+      }
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>研習專案設計與操作手冊</h1>
+    <p>本文件介紹「投資策略教師研習」的專案設計邏輯、正式檔案入口、資料夾整理規則，以及互動模型實驗室（model_lab.html）的操作演示指引。</p>
+  </header>
+
+  <main>
+    <!-- Sidebar -->
+    <nav class="nav-sidebar" aria-label="手冊章節">
+      <button class="nav-link active" onclick="scrollToSection('how-to-use')">1. How to Use</button>
+      <button class="nav-link" onclick="scrollToSection('financial-glossary')">2. Financial Glossary</button>
+      <button class="nav-link" onclick="scrollToSection('design-philosophy')">3. Design Philosophy</button>
+      <button class="nav-link" onclick="scrollToSection('folder-structure')">4. Folder Structure</button>
+      <button class="nav-link" onclick="scrollToSection('simulation-guide')">5. Model Lab</button>
+      <button class="nav-link" onclick="scrollToSection('presentation-tips')">6. Teaching Tips</button>
+    </nav>
+
+    <!-- Content Sections -->
+    <div class="content-sections">
+      
+      <!-- Section 1: How to Use -->
+      <section id="how-to-use">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+          一、 正式入口與操作指引 (How to Use)
+        </h2>
+        <p>本專案的核心目標是為教師研習提供一套<strong>兼具學術厚度與高度互動性</strong>的投資策略簡報。以下為主要檔案之功能與使用方式：</p>
+        <ul>
+          <li><strong><code>0618 投資簡報設計_v1.1/</code> 是正式工作版</strong>：目前以原 A 版內容為準，後續要正式調整、播放或交接，優先從這個資料夾開始。</li>
+          <li><strong><code>0618 投資簡報設計_Testbed/</code> 是測試工作區</strong>：它保留原 C 版內容，適合拿來試改版面、實驗縮頁或測試新互動，不影響正式版。</li>
+          <li><strong><code>site.html</code> 是主簡報</strong>：它是一個單一 HTML 簡報檔，目前共有 21 頁，採用 16:9 長方形投影片舞台。使用鍵盤左右鍵、底部上一頁/下一頁按鈕或頁面指示點播放。</li>
+          <li><strong><code>model_lab.html</code> 是佐證與教具</strong>：它不是另一份簡報，而是互動模型實驗室。當你講到布朗運動、碰撞截面、吸收壁、熱擴散或法律邊界時，用它來現場操作模擬。</li>
+          <li><strong><code>raw_data/README.md</code> 是佐證索引</strong>：raw data 不再依每張投影片拆資料夾，而是在這份索引裡標註每個檔案支撐哪一頁，例如 <code>S02</code> 是投顧邊界實務案例、<code>S15</code> 是質押借貸壓力測試、<code>S16</code> 是退休金制度與 Monte Carlo。</li>
+          <li><strong><code>admin/manual.html</code> 是使用手冊</strong>：這份文件給使用者閱讀，說明專案怎麼用、每個檔案做什麼、下一位 AI 應該維護哪些規則。</li>
+          <li><strong><code>pending/</code> 是製作過程收納區</strong>：舊版單頁、草稿、提案與暫不展示的材料都放這裡，避免根目錄變亂。正式播放時不要從這裡開始。</li>
+        </ul>
+        <p><strong>比例與捲動</strong>：主簡報現在固定為 16:9 舞台。若 Windows 顯示比例、瀏覽器縮放或投影機解析度導致內容被擠壓，每一頁內部都可以上下左右捲動；建議先按 <code>Ctrl+0</code> 將瀏覽器縮放回 100%，再視現場需要用滑鼠滾輪或觸控板微調。</p>
+        <p><strong>目前主簡報互動環節</strong>：第 11 頁有提問揭示，第 13 頁有風險情境切換，第 15 頁有 raw_data 質押借貸壓力測試，第 18 頁可連到互動模型實驗室。</p>
+        <p>如果你想確認某張投影片背後用了哪些資料，先打開 <code>raw_data/README.md</code>。那份索引用 <code>S01</code> 到 <code>S21</code> 標註每頁佐證資料，也列出目前仍待補官方來源的部分，例如 112 年新制教師退休金制度與 401(k) 歷史改革。</p>
+        <p>第 2 頁新增投顧邊界實務案例，使用 <code>raw_data/01_文獻與法規/法規與案例/Slide02_投顧案例_釋字634.md</code> 記錄進豐聯合法律事務所案例與司法院釋字第 634 號。這頁用來協助講者說明：本研習可以談一般性證券投資訊息、制度、歷史資料與模型，但不能提供個別有價證券分析、投資判斷或推介建議。</p>
+        <p>第 12 頁下半部是兩欄證據區：左側放 <code>raw_data/03_展示用模型與素材/投影片圖表/dotComBubble_NDX.png</code>，用 2000-2015 的 NDX 歷史衝擊說明流動性風險；右側放近 40 年投資不足分岔圖，比較 100% QQQ、70/30、60/40 與 100% BOXX 從 1985 到 2025 的終點值。分岔圖的資料來源與數值記錄在 <code>raw_data/03_展示用模型與素材/投影片圖表/Slide05_投資不足分岔圖.md</code>。</p>
+        <p>第 15 頁的模型不是普通「每年提撥」示意圖。它讀入並嵌入 <code>raw_data/02_模型與數據/QQQQLDBOXX/QQQQLDBOXX_2025/</code> 裡的 2000 後壓力測試資料，使用 <code>total assets</code>、<code>liabilities(-)</code>、<code>maintenance ratio</code> 三個欄位，讓你在台上同時展示資產、負債、淨值、160% 維持率線與 130% 強制處分線。圖例可直接點擊開關，例如點「淨值」即可暫時隱藏淨值線。</p>
+        <p><strong>第 15 頁圖表定義</strong>：總資產是抵押池市值，負債是質押取現本金加累積利息，淨值是總資產減負債。維持率 = 總資產 / 負債；所以 160% 與 130% 線不是淨值線，而是在目前負債下所需的資產門檻，也就是 <code>負債 × 1.6</code> 與 <code>負債 × 1.3</code>。</p>
+      </section>
+
+      <!-- Section 2: Financial Glossary -->
+      <section id="financial-glossary">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"></path></svg>
+          二、 Financial Glossary (金融術語表)
+        </h2>
+        <p>This glossary defines the key financial terms used in <code>site.html</code>, <code>backtest_lab.html</code>, and the raw data index. English is the primary label; Chinese is provided as a teaching aid.</p>
+        <p>本術語表整理主簡報、回測實驗室與 raw data 索引中會出現的核心金融名詞。英文為主，中文為輔；有公式的項目一併列出。</p>
+
+        <div class="glossary-grid">
+          <article class="term-card">
+            <h4>Investment <span class="zh">(投資)</span></h4>
+            <p>Deploying capital into productive assets to participate in long-term economic growth. 投資是把資金配置到具生產力的資產，分享長期成長，而不是猜短期漲跌。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Speculation <span class="zh">(投機)</span></h4>
+            <p>Attempting to profit mainly from short-term price changes. 投機主要依賴短期價格波動與市場情緒，和本課的長期資本參與不同。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Productive Asset <span class="zh">(生產力資產)</span></h4>
+            <p>An asset backed by real productive capacity, such as businesses, equity indices, or real estate. 指背後有企業、土地、技術、勞動或現金流生產能力的資產。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Primary Market <span class="zh">(初級市場)</span></h4>
+            <p>The market where companies raise capital directly through IPOs, seasoned offerings, or bonds. 公司在此直接取得資金，用於設備、研發、營運或擴張。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Secondary Market <span class="zh">(次級市場)</span></h4>
+            <p>The market where investors trade existing securities with each other. 公司不直接拿到交易資金，但次級市場提供流動性，讓初級市場能存在。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Liquidity <span class="zh">(流動性)</span></h4>
+            <p>The ability to convert an asset into cash without severe price impact. 流動性越好，投資人越能在需要現金時退出，而不被迫大幅折價出售。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Liquidity Risk <span class="zh">(流動性風險)</span></h4>
+            <p>The risk of being forced to sell or liquidated during a market downturn. 本課用「吸收壁」類比：一旦碰到出局線，長期報酬就無法實現。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Underinvestment Risk <span class="zh">(投資不足風險)</span></h4>
+            <p>The risk of holding too little exposure to long-term growth assets. 本課用「碰撞截面過小」類比：不在場上，就接不到長期成長紅利。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Exposure <span class="zh">(曝險)</span></h4>
+            <p>The amount of capital or portfolio weight exposed to an asset or risk factor. 曝險不是壞事本身，而是資產參與成長與承擔波動的必要面積。</p>
+            <div class="formula">Portfolio Exposure = Asset Value / Total Portfolio Value</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Volatility <span class="zh">(波動率)</span></h4>
+            <p>The degree of price fluctuation over time. 本課把波動率類比為市場溫度：溫度越高，擴散範圍越大。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Leverage <span class="zh">(槓桿)</span></h4>
+            <p>Using borrowed money or derivatives to increase exposure beyond one's own capital. 槓桿能放大報酬，也會放大波動與出局風險。</p>
+            <div class="formula">Leverage Ratio = Total Asset Exposure / Net Worth</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Initial Capital <span class="zh">(初始資產)</span></h4>
+            <p>The starting portfolio value used as the base of the backtest. 在回測實驗室中，預設為 $10,000，也可改成任意教學基準。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Base-Asset Annual Draw Rate <span class="zh">(基準資產年提領率)</span></h4>
+            <p>The annual cash draw rate calculated from the starting base asset, not from later market peaks. 它不會隨資產上漲自動加碼，除非重新設定新的基準年。</p>
+            <div class="formula">Annual Draw Amount = Initial Capital × Base-Asset Annual Draw Rate</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Annual Draw Amount <span class="zh">(年度提領金額)</span></h4>
+            <p>The fixed cash amount drawn each year after the draw plan begins. 例如初始資產 $10,000、年提領率 2%，年度提領金額就是 $200。</p>
+            <div class="formula">$10,000 × 2% = $200 per year</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Drawdown Method <span class="zh">(資金取得方式)</span></h4>
+            <p>The method used to obtain spending cash from the portfolio. 回測實驗室目前提供 pledge loan 與 sell holdings 兩種。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Pledge Loan <span class="zh">(質押借款)</span></h4>
+            <p>Borrowing cash against pledged portfolio assets. 資產仍留在市場，但負債會累積利息，需注意維持率與斷頭線。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Sell Holdings <span class="zh">(賣出持股)</span></h4>
+            <p>Obtaining cash by selling part of the portfolio. 沒有質押負債與維持率風險，但投資部位會下降，可能提高投資不足風險。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Initial Lump-Sum LTV <span class="zh">(初始一次性質押成數)</span></h4>
+            <p>The one-time initial borrowing ratio against the starting collateral value. LTV means loan-to-value. 它用來測試一開始一次借多少仍能不碰到斷頭線。</p>
+            <div class="formula">Initial Loan = Initial Capital × Initial Lump-Sum LTV</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Loan-to-Value, LTV <span class="zh">(貸款成數)</span></h4>
+            <p>The loan amount divided by collateral value. LTV 越高，代表借款相對抵押資產越多，安全距離越小。</p>
+            <div class="formula">LTV = Loan Balance / Collateral Value</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Pledge Loan APR <span class="zh">(質押借款年利率)</span></h4>
+            <p>The annual percentage rate charged on pledge loan debt. 回測實驗室預設為 6%，並以週複利方式滾動負債。</p>
+            <div class="formula">Weekly Interest Rate = (1 + APR)^(1 / 52) - 1</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Total Assets <span class="zh">(總資產)</span></h4>
+            <p>The market value of the portfolio before subtracting liabilities. 在質押模型中，它代表抵押池市值。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Liabilities <span class="zh">(負債)</span></h4>
+            <p>The outstanding loan balance, including borrowed principal and accrued interest. 在賣出持股模式中，負債為 0。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Net Worth <span class="zh">(淨值)</span></h4>
+            <p>The portfolio value after subtracting liabilities. 這是投資人真正留下的權益價值。</p>
+            <div class="formula">Net Worth = Total Assets - Liabilities</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Maintenance Ratio <span class="zh">(維持率)</span></h4>
+            <p>The collateral value divided by liabilities. It is the core survival metric in stock pledge lending. 維持率越高，離追繳或強制處分越遠。</p>
+            <div class="formula">Maintenance Ratio = Total Assets / Liabilities</div>
+          </article>
+
+          <article class="term-card">
+            <h4>160% Safety Line <span class="zh">(160% 安全防護線)</span></h4>
+            <p>A conservative collateral threshold used in this project. 若總資產跌破負債的 1.6 倍，就進入較危險的追繳區域。</p>
+            <div class="formula">Safety Asset Threshold = Liabilities × 1.6</div>
+          </article>
+
+          <article class="term-card">
+            <h4>130% Liquidation Line <span class="zh">(130% 強制處分線)</span></h4>
+            <p>The absorbing-wall threshold used in this model. 若總資產低於負債的 1.3 倍，策略視為死亡或被迫出場。</p>
+            <div class="formula">Liquidation Asset Threshold = Liabilities × 1.3</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Rebalancing <span class="zh">(再平衡)</span></h4>
+            <p>Resetting portfolio weights back to target allocations. 再平衡可控制曝險比例，但也可能影響回撤、波動與稅務成本。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Buy and Hold <span class="zh">(買入持有)</span></h4>
+            <p>A strategy that buys assets and does not rebalance. 權重會隨市場漲跌漂移，贏家資產比重可能越來越高。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>CAGR <span class="zh">(年化複合成長率)</span></h4>
+            <p>The annualized growth rate that turns the starting value into the ending value over a period. 它比單純總報酬更適合比較不同期間。</p>
+            <div class="formula">CAGR = (Ending Value / Beginning Value)^(1 / Years) - 1</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Maximum Drawdown <span class="zh">(最大回撤)</span></h4>
+            <p>The largest peak-to-trough decline during a period. 它衡量曾經從高點跌到低點的最深幅度。</p>
+            <div class="formula">Drawdown = Current Value / Previous Peak - 1</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Expense Ratio <span class="zh">(經理費率)</span></h4>
+            <p>The annual fund fee deducted from returns. 在 QLD proxy 與 BOXX proxy 中，費用會從合成報酬中扣除。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Financing Cost <span class="zh">(融資成本)</span></h4>
+            <p>The cost of borrowing money to create leveraged exposure. 在 QLD proxy 中，融資成本用短債利率加利差估算。</p>
+            <div class="formula">Borrowing Rate = T-Bill Yield + Financing Spread</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Proxy Price <span class="zh">(代理價格)</span></h4>
+            <p>A modeled substitute price when the real instrument did not yet exist. BOXX and QLD did not exist in 1985, so this project uses proxy prices for long-horizon teaching simulations.</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Stress Test <span class="zh">(壓力測試)</span></h4>
+            <p>Testing a strategy against historically harsh periods, such as starting near the 2000 dot-com peak. 本課優先用真實歷史壓力測試檢查生存邊界。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Monte Carlo Simulation <span class="zh">(蒙地卡羅模擬)</span></h4>
+            <p>Repeated random sampling to estimate possible future paths. 本課把 Monte Carlo 放在第二層：先通過歷史壓力測試，再用隨機抽樣看不確定性。</p>
+          </article>
+
+          <article class="term-card">
+            <h4>Financial Independence <span class="zh">(財務自由)</span></h4>
+            <p>A state where passive income or sustainable withdrawals can cover living expenses. 本課用它說明資產門檻與生活成本的關係。</p>
+            <div class="formula">Required Assets = Annual Expenses / Safe Withdrawal Rate</div>
+          </article>
+
+          <article class="term-card">
+            <h4>Safe Withdrawal Rate <span class="zh">(安全提領率)</span></h4>
+            <p>The annual percentage that can be withdrawn from assets while trying to preserve long-term survival. 本專案常用保守 2% 作教學基準。</p>
+            <div class="formula">Annual Withdrawal = Portfolio Value × Safe Withdrawal Rate</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 2: Philosophy -->
+      <section id="design-philosophy">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          三、 Design Philosophy (專案設計理念)
+        </h2>
+        <p>傳統的理財教育往往聚焦於艱澀的財務報表分析、技術指標解讀或個股推薦。然而，這對多數非商科背景的教師與中學生而言，學習門檻極高，且容易陷入投機性的擇時預測。</p>
+        <p>本專案另闢蹊徑，採用<strong>中學理科教師極為熟悉的「物理模型（Physics Modeling）」</strong>來重構投資的核心策略。將抽象且常被誤解的投資概念，類比為直觀的自然現象，達成以下目標：</p>
+        <ul>
+          <li><strong>去神秘化</strong>：用公式化的隨機漫步與統計力學，論證市場短期的不可預測性（運氣）。</li>
+          <li><strong>理性量化</strong>：用碰撞面積類比資產曝險，告訴聽眾「好運」能被科學化地捕捉。</li>
+          <li><strong>生存優先</strong>：以統計物理中的遍歷性與吸收壁，敲響高槓桿與頻繁交易的警鐘，突顯「活得久」在隨機演化系統中的數學正當性。</li>
+        </ul>
+      </section>
+
+      <!-- Section 3: Folder Structure -->
+      <section id="folder-structure">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          四、 Folder Structure (資料夾架構規範)
+        </h2>
+        <p>為便於使用者管理專案，同時讓後續協作的 AI 助手能無縫接軌，專案資料夾被嚴格組織如下：</p>
+        
+        <div class="folder-tree">
+          0618 投資簡報設計_v1.1/ <span class="comment"># 正式工作版；由原 A 版整理而來</span><br>
+          ├── <span class="highlight">site.html</span> <span class="comment"># 正式主簡報入口（21 頁、16:9、單一 HTML 分頁播放）</span><br>
+          ├── <span class="highlight">model_lab.html</span> <span class="comment"># 互動模型實驗室（內嵌 5 組 Canvas 物理引擎）</span><br>
+          ├── <span class="highlight">admin/</span> <span class="comment"># 管理者資料夾</span><br>
+          │   ├── ai_instructions.md <span class="comment"># 給其他 AI 看的協作指南</span><br>
+          │   ├── changelog.md <span class="comment"># 修改記錄表（嚴格控管版本號）</span><br>
+          │   ├── <span class="highlight">manual.html</span> <span class="comment"># 本設計與操作手冊（HTML 版）</span><br>
+          │   └── transcript.md <span class="comment"># 簡報逐頁的詳細演講主旨稿</span><br>
+          ├── <span class="highlight">raw_data/</span> <span class="comment"># 原始參考來源與數據；含 QQQ/QLD/BOXX 質押壓力測試 workbook</span><br>
+          │   └── README.md <span class="comment"># raw data 對應投影片的佐證索引，不用拆成 slide 資料夾</span><br>
+          └── <span class="highlight">pending/</span> <span class="comment"># 舊版入口、草稿提案與製作過程材料</span><br>
+          <br>
+          ../0618 投資簡報設計_Testbed/ <span class="comment"># 測試工作區；由原 C 版保留</span>
+        </div>
+
+        <h3>🔗 AI 寫入鏈接指南</h3>
+        <p>為了確保檔案同步至 Google Drive 或轉移到 Windows/Mac 等不同作業系統時，文檔之間的超連結不失效，本專案一律遵循<strong>「相對路徑 (Relative Paths)」</strong>規範。例如，從本手冊鏈接回根目錄的模型實驗室，路徑必須寫作 <code>../model_lab.html</code>。</p>
+      </section>
+
+      <!-- Section 4: Simulation Guide -->
+      <section id="simulation-guide">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          五、 Model Lab Guide (互動模型實驗室操作手冊)
+        </h2>
+        <p>模型實驗室 <code>model_lab.html</code> 是本研習的核心展示工具。雙擊該檔案即可在任何瀏覽器中打開。它的功能不是播放簡報，而是用可操作的物理模擬幫你在台上「證明」簡報中的概念。以下是五個模擬模組的操作指引：</p>
+        
+        <div class="feature-card-grid">
+          <!-- Card 1 -->
+          <div class="feature-card">
+            <h4><span class="dot" style="background-color:var(--accent-cyan)"></span> 01. 運氣 ── 隨機漫步</h4>
+            <p><strong>展示目的</strong>：直觀呈現短期隨機路徑不可預測，但集體終點符合常態分布。</p>
+            <p><strong>滑桿控制</strong>：調整「波動率（步長）」會使粒子擴散加快；調整「粒子數」可展示多條軌跡交織，並在底部生成對稱的高斯分布水印線。</p>
+          </div>
+          <!-- Card 2 -->
+          <div class="feature-card">
+            <h4><span class="dot" style="background-color:var(--accent-blue)"></span> 02. 曝險 ── 碰撞截面</h4>
+            <p><strong>展示目的</strong>：證明若無資產部位（零面積），好運再多也與你無關。</p>
+            <p><strong>滑桿控制</strong>：調整「曝險截面大小」可控制接收器寬度。截面越寬，上方墜落的「幸運紅利粒子」被捕獲的速率就越高，數值增長越快。</p>
+          </div>
+          <!-- Card 3 -->
+          <div class="feature-card">
+            <h4><span class="dot" style="background-color:var(--accent-purple)"></span> 03. 生存 ── 吸收壁</h4>
+            <p><strong>展示目的</strong>：解釋高槓桿與頻繁交易者如何必然觸碰「破產吸收壁」而出局。</p>
+            <p><strong>滑桿控制</strong>：拉高「槓桿倍數」會使軌跡劇烈上下抖動；縮小「安全邊際」會拉近破產紅線。一旦軌跡碰到紅線，該粒子立即死亡凍結，存活率迅速下降。</p>
+          </div>
+          <!-- Card 4 -->
+          <div class="feature-card">
+            <h4><span class="dot" style="background-color:var(--accent-orange)"></span> 04. 風險 ── 熱擴散</h4>
+            <p><strong>展示目的</strong>：說明市場高波動（高溫）時，必須藉由資產配置拉高勢壘防線。</p>
+            <p><strong>滑桿控制</strong>：調高「市場溫度」會令粒子劇烈運動；拉低「勢壘高度」會降低井壁。高溫下粒子極易跳出位能井，進入紅色風險區。</p>
+          </div>
+          <!-- Card 5 -->
+          <div class="feature-card">
+            <h4><span class="dot" style="background-color:var(--accent-gold)"></span> 05. 法律邊界 ── 麥克斯韋妖</h4>
+            <p><strong>展示目的</strong>：說明「統計分析（描述總體）」與「非法投顧個股干涉（微觀開關門）」的法律紅線。</p>
+            <p><strong>滑桿控制</strong>：調整「啟動麥克斯韋妖」至 1（開啟）。此時中間紅線處的惡魔會手動篩選粒子（僅放行特定顏色），造成左右兩室溫度分離，呈現「非法個股推介」的主動篩選干涉特質；關閉時則為自然擴散（合規的大盤/學術建模分析）。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Presentation Tips -->
+      <section id="presentation-tips">
+        <h2>
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          六、 Teaching Tips (講台演示與教學技巧)
+        </h2>
+        <p>在研習現場，當您向教師們演示這套模型時，建議採用以下步驟：</p>
+        <ol>
+          <li><strong>先拋出金融痛點</strong>：例如「為什麼很多投資名嘴，在牛市大賺，但熊市來臨時卻徹底消失了？」</li>
+          <li><strong>投射物理類比</strong>：切換至對應的 <code>model_lab.html</code> 模擬，引導聽眾看著畫面的動態演化。</li>
+          <li><strong>調整參數互動</strong>：在台上實時拖動滑桿，例如在說明「生存」時，<strong>將槓桿倍數拉到最大</strong>，讓聽眾目睹畫面上的存活路徑一條條碰到紅色破產壁並凍結死亡的過程。</li>
+          <li><strong>朗讀主旨稿口語</strong>：參考 <code>admin/transcript.md</code> 中為您準備的口語對白，用最接地氣的科學比喻（例如：丟銅板實驗、俄羅斯輪盤遍歷性破缺）來做結論，引導聽眾將這套科學思維帶回課堂。</li>
+        </ol>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>投資策略研習專案管理資料夾 &copy; 2026. 操作手冊第 v1.33 版.</p>
+  </footer>
+
+  <script>
+    // Smooth scroll navigation highlight
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        
+        // Update active link
+        document.querySelectorAll('.nav-link').forEach(link => {
+          link.classList.remove('active');
+        });
+        
+        // Find the clicked button and set active
+        const clickedBtn = Array.from(document.querySelectorAll('.nav-link')).find(btn => btn.getAttribute('onclick').includes(id));
+        if (clickedBtn) clickedBtn.classList.add('active');
+      }
+    }
+
+    // Scroll listener to update active section on scroll
+    window.addEventListener('scroll', () => {
+      const sections = ['how-to-use', 'financial-glossary', 'design-philosophy', 'folder-structure', 'simulation-guide', 'presentation-tips'];
+      let currentActive = sections[0];
+      
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 150) {
+            currentActive = id;
+          }
+        }
+      }
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('onclick').includes(currentActive)) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+
